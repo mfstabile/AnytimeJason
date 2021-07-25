@@ -17,14 +17,14 @@
 +init_pos(S,X,Y)[source(A)]
   :  // if all miners have sent their position
      .count(init_pos(S,_,_),4)
-  <- .print("* InitPos ",A," is ",X,"x",Y);
+  <- //.print("* InitPos ",A," is ",X,"x",Y);
      // remember who doesn't have a quadrant allocated
      // (initially all miners)
      +~quad(S,miner1); +~quad(S,miner2);
      +~quad(S,miner3); +~quad(S,miner4);
      !assign_all_quads(S,[1,2,3,4]).
 +init_pos(S,X,Y)[source(A)]
-  <- .print("- InitPos ",A," is ",X,"x",Y).
+  <- true.//.print("- InitPos ",A," is ",X,"x",Y).
 
 
 +!assign_all_quads(_,[]).

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.logging.Level;
@@ -873,13 +874,14 @@ public class Agent implements Serializable {
         int dels = 0;
 
         Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
-
         ((DefaultBeliefBase)getBB()).clearPerceptsSet();
+        pfc.setPerceptions(percepts);
 
-        Iterator<Literal> perceptsIter = percepts.iterator();
+//        Iterator<Literal> perceptsIter = percepts.iterator();
 
-        while (perceptsIter.hasNext() && ts.resumeSense()) {
-            Literal l = perceptsIter.next();
+        while (pfc.hasNext() && ts.resumeSense()) {
+//            Literal l = perceptsIter.next();
+            Literal l = pfc.getPerception();
             l.addAnnot(BeliefBase.TPercept);
             if (oldBBPercepts.contains(l)) {
                 Literal lp = new StructureWrapperForLiteral(l).getLiteral().copy().forceFullLiteralImpl();
@@ -934,8 +936,6 @@ public class Agent implements Serializable {
 
         Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
         int clearedPercepts = ((DefaultBeliefBase)getBB()).clearPerceptsSet();
-
-        //        Iterator<Literal> perceptsIter = percepts.iterator();
         pfc.setPerceptions(percepts);
 
 

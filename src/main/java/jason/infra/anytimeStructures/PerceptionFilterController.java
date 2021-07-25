@@ -23,11 +23,10 @@ public class PerceptionFilterController {
 
         try{
             this.pf = (PerceptionFilter) getClass().getClassLoader().loadClass("CustomPerceptionFilter").getConstructor().newInstance();
-            System.out.println("Using CustomPerceptionFilter");
+            logger.fine("Using CustomPerceptionFilter");
         }catch (Exception e) {
-            e.printStackTrace();
             this.pf = new DefaultPerceptionFilter();
-            System.out.println("Using DefaultPerceptionFilter");
+            logger.fine("Using DefaultPerceptionFilter");
         }
 
         Iterator<Method> iterator = Arrays.stream(pf.getClass().getDeclaredMethods()).iterator();
@@ -39,7 +38,7 @@ public class PerceptionFilterController {
             filters.put(methodNumber,method);
         }
 
-        System.out.println("maxFilter is "+maxFilter);
+        logger.fine("maxFilter is "+maxFilter);
     }
 
     public void setPerceptions(Collection<Literal> perceptionList){

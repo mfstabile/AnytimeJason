@@ -82,7 +82,10 @@ public class TransitionSystem implements Serializable {
 
     private Queue<Runnable> taskForBeginOfCycle = new ConcurrentLinkedQueue<>();
 
-    private boolean resumeAnytimeExecution = false;
+    private boolean resumeSenseExecution = false;
+    private boolean resumeMessageExecution = false;
+    private boolean resumeDeliberateExecution = false;
+    private boolean resumeActExecution = false;
     public boolean anytimeProfiling = true;
     public AnytimeProfiler anytimeProfiler = null;
     private int actionsUntilExternal = 0;
@@ -252,6 +255,7 @@ public class TransitionSystem implements Serializable {
             applySelInt();
             break;
         case ExecInt:
+            if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" Executando ExecInt");
             applyExecInt();
             break;
         case ClrInt:
@@ -795,6 +799,7 @@ public class TransitionSystem implements Serializable {
         if (bTerm instanceof Literal)
             body = (Literal)bTerm;
 
+        if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" "+body);
         switch (h.getBodyType()) {
 
         case none:
@@ -806,13 +811,20 @@ public class TransitionSystem implements Serializable {
             if (agArch instanceof CentralisedAgArchAnytimeAsynchronous) {
                 ActionExec ae = new ActionExec(body, curInt, iterAct);
                 C.APQ.add(new DelayedAction(ae, curInt));
-                stepAct = State.StartRC;
+                if(body.toString().equals("pick(garb)")){
+                    System.out.println("Adicionou pick(garb) em APQ");
+                }
+                C.addPendingAction(ae);
+//                stepAct = State.StartRC;
                 if (anytimeProfiling){
                     anytimeProfiler.addOccurrence("action",actionsUntilExternal);
                     actionsUntilExternal = 0;
                 }
             }else {
 //                LOG.info("WRONG_-_-_Executing action " + h + "<->" + body );
+                if(body.toString().equals("pick(garb)")){
+                    System.out.println(agArch.getAgName()+" Adicionou pick(garb) em C.A");
+                }
                 C.A = new ActionExec(body, curInt);
             }
             break;
@@ -1585,22 +1597,40 @@ public class TransitionSystem implements Serializable {
         }
     }
 
-    public void setResumeAnytimeExecution(boolean resume){
-        resumeAnytimeExecution = resume;
+    public void setResumeSenseExecution(boolean resume){ resumeSenseExecution = resume; }
+    public void setResumeMessageExecution(boolean resume){
+        resumeMessageExecution = resume;
+    }
+    public void setResumeDeliberateExecution(boolean resume){
+        resumeDeliberateExecution = resume;
+    }
+    public void setResumeActExecution(boolean resume){
+        resumeActExecution = resume;
     }
 
     public void anytimeSense() {
         try {
-            do {
+//            do {
                 synchronized (C.syncApPlanSense) {
                     ag.anytimeBUF(getAgArch().perceive());
                 }
-                getAgArch().checkMail();
-                while (resumeSense() && getAgArch().isRunning() && C.hasMsg()) {
-                    applySemanticRuleSense();
-                }
-            }while (resumeSense() && getAgArch().isRunning());
+//                resumeSenseExecution = false;
+//            }while ((resumeSense()) && getAgArch().isRunning());
 
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "*** ERROR in the transition system (sense). "+C+"\nCreating a new C!", e);
+            C.create();
+        }
+    }
+
+    public void anytimeMessage() {
+        try {
+            getAgArch().checkMail();
+            while (resumeMessage() && getAgArch().isRunning()) {
+                applySemanticRuleSense();
+            }
+            resumeSenseExecution = false;
+            resumeMessageExecution = false;
         } catch (Exception e) {
             logger.log(Level.SEVERE, "*** ERROR in the transition system (sense). "+C+"\nCreating a new C!", e);
             C.create();
@@ -1634,11 +1664,14 @@ public class TransitionSystem implements Serializable {
     }
 
     public boolean resumeSense(){
+        return resumeSenseExecution;
+    }
+    public boolean resumeMessage(){
         if (stepSense == State.SelEv){
             stepSense = State.StartRC;
-            if (anytimeProfiling) return false;
+            return false;
         }
-        return resumeAnytimeExecution;
+        return resumeMessageExecution;
     }
 
     public void anytimeDeliberate() {
@@ -1676,9 +1709,9 @@ public class TransitionSystem implements Serializable {
     private boolean resumeDeliberate(){
         if (stepDeliberate == State.ProcAct){
             stepDeliberate = State.DelibBegin;
-            if (anytimeProfiling) return false;
+                return false;
         }
-        return resumeAnytimeExecution;
+        return resumeDeliberateExecution;
     }
 
     public void anytimeAct() {
@@ -1714,13 +1747,13 @@ public class TransitionSystem implements Serializable {
     }
 
     private boolean resumeAct(){
+
         if (stepAct == State.StartRC){
             stepAct = State.ProcAct;
             iterAct++;
-//            System.out.println("Step: "+ iterAct);
-            if (anytimeProfiling) return false;
+            return false;
         }
-        return resumeAnytimeExecution;
+        return resumeActExecution;
     }
 
     // Auxiliary functions

@@ -591,6 +591,10 @@ public class Circumstance implements Serializable {
         return PA;
     }
 
+    public boolean isPendingAction(int id){
+        return PA.containsKey(id);
+    }
+
     public void addPendingAction(ActionExec a) {
         Intention i = a.getIntention();
         if (i.isAtomic()) {

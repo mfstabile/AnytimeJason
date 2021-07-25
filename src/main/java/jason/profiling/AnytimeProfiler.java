@@ -2,10 +2,7 @@ package jason.profiling;
 
 import com.google.gson.Gson;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.Serializable;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -85,6 +82,10 @@ public class AnytimeProfiler implements Serializable {
         String str = getJson();
         BufferedWriter writer = null;
         try {
+            File directory = new File("profiling");
+            if (! directory.exists()){
+                directory.mkdir();
+            }
             writer = new BufferedWriter(new FileWriter("profiling/"+agName+".json"));
             writer.write(str);
             writer.close();
@@ -123,6 +124,10 @@ public class AnytimeProfiler implements Serializable {
 
     public boolean isLoaded(){
         return loaded;
+    }
+
+    public String getAgName() {
+        return agName;
     }
 
 //    public long getTimePercentileValue(String key, double percentile){

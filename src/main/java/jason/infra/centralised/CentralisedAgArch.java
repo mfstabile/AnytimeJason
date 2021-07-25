@@ -1,28 +1,9 @@
 package jason.infra.centralised;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import jason.JasonException;
 import jason.ReceiverNotFoundException;
 import jason.architecture.AgArch;
-import jason.asSemantics.ActionExec;
-import jason.asSemantics.Agent;
-import jason.asSemantics.Circumstance;
-import jason.asSemantics.Intention;
-import jason.asSemantics.Message;
-import jason.asSemantics.TransitionSystem;
+import jason.asSemantics.*;
 import jason.asSyntax.Atom;
 import jason.asSyntax.Literal;
 import jason.mas2j.ClassParameters;
@@ -30,6 +11,14 @@ import jason.runtime.RuntimeServices;
 import jason.runtime.RuntimeServicesFactory;
 import jason.runtime.Settings;
 import jason.util.Config;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
+import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * This class provides an agent architecture when using Centralised
@@ -244,10 +233,22 @@ public class CentralisedAgArch extends AgArch implements Runnable, Serializable 
 
     protected void reasoningCycle() {
         getFirstAgArch().reasoningCycleStarting();
+        Object LOCK = new Object();
 
-        sense();
-        deliberate();
-        act();
+        synchronized (LOCK) {
+            sense();
+
+            try {
+//                Thread.sleep(1,1);
+                LOCK.wait(1);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+            deliberate();
+            act();
+
+        }
 
         getFirstAgArch().reasoningCycleFinished();
     }
