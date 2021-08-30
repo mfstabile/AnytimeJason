@@ -811,20 +811,13 @@ public class TransitionSystem implements Serializable {
             if (agArch instanceof CentralisedAgArchAnytimeAsynchronous) {
                 ActionExec ae = new ActionExec(body, curInt, iterAct);
                 C.APQ.add(new DelayedAction(ae, curInt));
-                if(body.toString().equals("pick(garb)")){
-                    System.out.println("Adicionou pick(garb) em APQ");
-                }
                 C.addPendingAction(ae);
-//                stepAct = State.StartRC;
                 if (anytimeProfiling){
                     anytimeProfiler.addOccurrence("action",actionsUntilExternal);
                     actionsUntilExternal = 0;
                 }
             }else {
 //                LOG.info("WRONG_-_-_Executing action " + h + "<->" + body );
-                if(body.toString().equals("pick(garb)")){
-                    System.out.println(agArch.getAgName()+" Adicionou pick(garb) em C.A");
-                }
                 C.A = new ActionExec(body, curInt);
             }
             break;

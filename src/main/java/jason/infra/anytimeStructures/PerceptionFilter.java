@@ -2,12 +2,38 @@ package jason.infra.anytimeStructures;
 
 import jason.asSyntax.Literal;
 
-public abstract class PerceptionFilter {
+public class PerceptionFilter {
 
-    public abstract boolean filter1(Literal perception);
+    private PerceptionFilterCondition[] conditions;
 
-    public boolean max(Literal perception) {
-        return true;
+    private String nome;
+
+    private int priority;
+
+    public PerceptionFilter(PerceptionFilterCondition[] conditions, String nome, int priority) {
+        this.conditions = conditions;
+        this.nome = nome;
+        this.priority = priority;
     }
 
+    public PerceptionFilterCondition[] getConditions() {
+        return conditions;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+    
+    public boolean matches(Literal perception){
+        for (int i = 0; i < conditions.length; i++) {
+            if(!conditions[i].matches(perception)){
+                return false;
+            }
+        }
+        return true;
+    }
 }

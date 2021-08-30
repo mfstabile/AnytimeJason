@@ -12,22 +12,26 @@ public class PerceptionFilterController {
 
     Collection<Literal> perceptions;
     Collection<Literal> delayedPerceptions = new ArrayDeque<>();
-    PerceptionFilter pf;
-    int currentFilterNumber = 1;
-    int maxFilter = 1;
-    HashMap<Integer,Method> filters = new HashMap<>();
-    Method currentFilter;
+    TreeMap<Integer,PerceptionFilter> perceptionFilters = new TreeMap<>();
+
+    PerceptionFilter currentPerceptionFilter;
+//    PerceptionFilter pf;
+//    int currentFilterNumber = 1;
+//    int maxFilter = 1;
+//    HashMap<Integer,Method> filters = new HashMap<>();
+//    Method currentFilter;
+
     private static Logger logger = Logger.getLogger(CentralisedEnvironment.class.getName());
 
     public PerceptionFilterController(){
 
-        try{
-            this.pf = (PerceptionFilter) getClass().getClassLoader().loadClass("CustomPerceptionFilter").getConstructor().newInstance();
-            logger.fine("Using CustomPerceptionFilter");
-        }catch (Exception e) {
-            this.pf = new DefaultPerceptionFilter();
-            logger.fine("Using DefaultPerceptionFilter");
-        }
+//        try{
+//            this.pf = (PerceptionFilter) getClass().getClassLoader().loadClass("CustomPerceptionFilter").getConstructor().newInstance();
+//            logger.fine("Using CustomPerceptionFilter");
+//        }catch (Exception e) {
+//            this.pf = new DefaultPerceptionFilter();
+//            logger.fine("Using DefaultPerceptionFilter");
+//        }
 
         Iterator<Method> iterator = Arrays.stream(pf.getClass().getDeclaredMethods()).iterator();
 
