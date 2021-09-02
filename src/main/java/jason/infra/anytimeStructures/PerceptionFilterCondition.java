@@ -29,36 +29,47 @@ public class PerceptionFilterCondition {
     }
 
     public boolean matches(Literal perception){
-        if(perception.getTerm(index).isNumeric()){
-            double term = Double.parseDouble(perception.getTerm(index).toString());
-            switch (comparator){
-                case EQ:
-                    return term==Double.parseDouble(parameter);
-                case NE:
-                    return term!=Double.parseDouble(parameter);
-                case GE:
-                    return term>=Double.parseDouble(parameter);
-                case GT:
-                    return term>Double.parseDouble(parameter);
-                case LE:
-                    return term<=Double.parseDouble(parameter);
-                case LT:
-                    return term<Double.parseDouble(parameter);
+        String term = null;
+        if(index==0){
+            term = perception.getFunctor();
+        }else{
+            if(perception.getArity()<index){
+                return false;
             }
-        }else if(perception.getTerm(index).isString()){
-            String term = perception.getTerm(index).toString();
+            term = perception.getTerm(index-1).toString();
+        }
 
+        try{
+            double termD = Double.parseDouble(term);
             switch (comparator){
                 case EQ:
-                    return term.contentEquals(parameter);
+                    return termD==Double.parseDouble(parameter);
                 case NE:
-                    return !term.contentEquals(parameter);
+                    return termD!=Double.parseDouble(parameter);
+                case GE:
+                    return termD>=Double.parseDouble(parameter);
+                case GT:
+                    return termD>Double.parseDouble(parameter);
+                case LE:
+                    return termD<=Double.parseDouble(parameter);
+                case LT:
+                    return termD<Double.parseDouble(parameter);
+            }
+        }catch(Exception e){
+            switch (comparator){
+                case EQ:
+                    return term.equals(parameter);
+                case NE:
+                    return !term.equals(parameter);
                 default:
                     System.out.println("comparator errado");
             }
-        }else{
-            System.out.println("vish");
         }
         return false;
+    }
+
+    public String toString(){
+        String text = "["+index + "," + comparator.toString() + "," + parameter +"]";
+        return text;
     }
 }

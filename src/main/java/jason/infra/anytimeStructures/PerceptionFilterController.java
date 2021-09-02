@@ -3,8 +3,6 @@ package jason.infra.anytimeStructures;
 import jason.asSyntax.Literal;
 import jason.infra.centralised.CentralisedEnvironment;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.*;
 import java.util.logging.Logger;
 
@@ -13,79 +11,83 @@ public class PerceptionFilterController {
     Collection<Literal> perceptions;
     Collection<Literal> delayedPerceptions = new ArrayDeque<>();
     TreeMap<Integer,PerceptionFilter> perceptionFilters = new TreeMap<>();
+    HashMap<String,PerceptionFilter> filtersByName = new HashMap<>();
+    Iterator<PerceptionFilter> filterIterator = perceptionFilters.values().iterator();
 
-    PerceptionFilter currentPerceptionFilter;
-//    PerceptionFilter pf;
-//    int currentFilterNumber = 1;
-//    int maxFilter = 1;
-//    HashMap<Integer,Method> filters = new HashMap<>();
-//    Method currentFilter;
+    PerceptionFilter currentPerceptionFilter=null;
 
     private static Logger logger = Logger.getLogger(CentralisedEnvironment.class.getName());
-
-    public PerceptionFilterController(){
-
-//        try{
-//            this.pf = (PerceptionFilter) getClass().getClassLoader().loadClass("CustomPerceptionFilter").getConstructor().newInstance();
-//            logger.fine("Using CustomPerceptionFilter");
-//        }catch (Exception e) {
-//            this.pf = new DefaultPerceptionFilter();
-//            logger.fine("Using DefaultPerceptionFilter");
-//        }
-
-        Iterator<Method> iterator = Arrays.stream(pf.getClass().getDeclaredMethods()).iterator();
-
-        while(iterator.hasNext()){
-            Method method = iterator.next();
-            int methodNumber = Integer.parseInt(method.getName().substring(6));
-            if(methodNumber > maxFilter) maxFilter = methodNumber;
-            filters.put(methodNumber,method);
-        }
-
-        logger.fine("maxFilter is "+maxFilter);
-    }
 
     public void setPerceptions(Collection<Literal> perceptionList){
         this.perceptions = perceptionList;
         delayedPerceptions = new ArrayDeque<>();
-        currentFilterNumber = 1;
-        Method currentFilter = filters.get(1);
+        filterIterator = perceptionFilters.values().iterator();
+        if(filterIterator.hasNext())
+            currentPerceptionFilter = filterIterator.next();
     }
 
     public boolean hasNext(){
         return !perceptions.isEmpty() || !delayedPerceptions.isEmpty();
     }
 
+    public void addFilter(PerceptionFilter pf){
+        perceptionFilters.put(pf.getPriority(),pf);
+        filtersByName.put(pf.getName(),pf);
+
+        System.out.println("adding filter:"+pf.toString());
+    }
+
+    public void disableFilter(String name){
+        filtersByName.get(name).setActive(false);
+    }
+
+    public void enableFilter(String name){
+        filtersByName.get(name).setActive(true);
+    }
+
+    public boolean deleteFilter(String name){
+        if(!filtersByName.containsKey(name)){
+            return false;
+        }
+        int priority = filtersByName.get(name).getPriority();
+        filtersByName.remove(name);
+        perceptionFilters.remove(priority);
+        return true;
+    }
+
+    public void changePriority(String name, int newPriority){
+        PerceptionFilter pf = filtersByName.get(name);
+        int currentPriority = pf.getPriority();
+        pf.setPriority(newPriority);
+        perceptionFilters.remove(currentPriority);
+        perceptionFilters.put(newPriority,pf);
+    }
+
     public Literal getPerception(){
         if(!perceptions.isEmpty()){
-            if(currentFilterNumber>maxFilter){
+            if(currentPerceptionFilter==null){
                 Literal p = perceptions.stream().findFirst().get();
                 perceptions.remove(p);
                 return p;
             }
-            Method currentFilter = filters.get(currentFilterNumber);
-            Literal nextPercept = perceptions.stream().findFirst().get();
-            perceptions.remove(nextPercept);
-            try {
-                if (Boolean.parseBoolean(currentFilter.invoke(this.pf,nextPercept).toString())) {
-                    return nextPercept;
-                } else {
-                    delayedPerceptions.add(nextPercept);
-                    return getPerception();
-                }
-            } catch (IllegalAccessException e) {
-                e.printStackTrace();
-            } catch (InvocationTargetException e) {
-                e.printStackTrace();
+
+            Literal nextPerception = perceptions.stream().findFirst().get();
+            perceptions.remove(nextPerception);
+            if (currentPerceptionFilter.matches(nextPerception)) {
+                System.out.println("matched "+nextPerception);
+                return nextPerception;
+            } else {
+                delayedPerceptions.add(nextPerception);
+                return getPerception();
             }
         }else{
             if (!delayedPerceptions.isEmpty()){
                 perceptions = delayedPerceptions;
                 delayedPerceptions = new LinkedList<>();
-                currentFilterNumber++;
-                if(currentFilterNumber<=maxFilter){
-                    currentFilter = filters.get(currentFilterNumber);
+                if(filterIterator.hasNext()){
+                    currentPerceptionFilter = filterIterator.next();
                 }else{
+                    currentPerceptionFilter = null;
                 }
                 return getPerception();
             }

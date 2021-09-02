@@ -255,7 +255,6 @@ public class TransitionSystem implements Serializable {
             applySelInt();
             break;
         case ExecInt:
-            if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" Executando ExecInt");
             applyExecInt();
             break;
         case ClrInt:
@@ -799,7 +798,7 @@ public class TransitionSystem implements Serializable {
         if (bTerm instanceof Literal)
             body = (Literal)bTerm;
 
-        if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" "+body);
+//        if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" "+body);
         switch (h.getBodyType()) {
 
         case none:

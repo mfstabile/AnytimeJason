@@ -1283,4 +1283,7 @@ public class Agent implements Serializable {
         return document;
     }
 
+    public PerceptionFilterController getPfc() {
+        return pfc;
+    }
 }

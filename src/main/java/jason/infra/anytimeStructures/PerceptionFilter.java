@@ -6,28 +6,43 @@ public class PerceptionFilter {
 
     private PerceptionFilterCondition[] conditions;
 
-    private String nome;
+    private String name;
 
     private int priority;
 
-    public PerceptionFilter(PerceptionFilterCondition[] conditions, String nome, int priority) {
+    private boolean active;
+
+    public PerceptionFilter(String name, int priority, PerceptionFilterCondition[] conditions) {
         this.conditions = conditions;
-        this.nome = nome;
+        this.name = name;
         this.priority = priority;
+        active = true;
     }
 
     public PerceptionFilterCondition[] getConditions() {
         return conditions;
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
     public int getPriority() {
         return priority;
     }
-    
+
+    public void setPriority(int priority) {
+        this.priority = priority;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     public boolean matches(Literal perception){
         for (int i = 0; i < conditions.length; i++) {
             if(!conditions[i].matches(perception)){
@@ -35,5 +50,13 @@ public class PerceptionFilter {
             }
         }
         return true;
+    }
+
+    public String toString(){
+        String text = name + "-" + priority + "-";
+        for (int i = 0; i < conditions.length; i++) {
+            text+=conditions[i].toString();
+        }
+        return text;
     }
 }
