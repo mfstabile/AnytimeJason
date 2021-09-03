@@ -12,7 +12,7 @@ public class deactivate extends DefaultInternalAction {
     private static InternalAction singleton = null;
     public static InternalAction create() {
         if (singleton == null)
-            singleton = new activate();
+            singleton = new deactivate();
         return singleton;
     }
 
@@ -25,10 +25,14 @@ public class deactivate extends DefaultInternalAction {
 
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
-        String name = args[0].toString();
+        try {
+            String name = args[0].toString();
 
-        ts.getAg().getPfc().disableFilter(name);
+            ts.getAg().getPfc().disableFilter(name);
 
-        return true;
+            return true;
+        }catch (Exception e){
+            return false;
+        }
     }
 }

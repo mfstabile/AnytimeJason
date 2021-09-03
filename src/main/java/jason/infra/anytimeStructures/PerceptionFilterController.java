@@ -22,8 +22,16 @@ public class PerceptionFilterController {
         this.perceptions = perceptionList;
         delayedPerceptions = new ArrayDeque<>();
         filterIterator = perceptionFilters.values().iterator();
-        if(filterIterator.hasNext())
+        while(filterIterator.hasNext()) {
             currentPerceptionFilter = filterIterator.next();
+            if (currentPerceptionFilter.isActive()) {
+                System.out.println("Using filter:" + currentPerceptionFilter.getName());
+                return;
+            }
+        }
+        if(!filterIterator.hasNext()){
+            currentPerceptionFilter = null;
+        }
     }
 
     public boolean hasNext(){
@@ -74,7 +82,6 @@ public class PerceptionFilterController {
             Literal nextPerception = perceptions.stream().findFirst().get();
             perceptions.remove(nextPerception);
             if (currentPerceptionFilter.matches(nextPerception)) {
-                System.out.println("matched "+nextPerception);
                 return nextPerception;
             } else {
                 delayedPerceptions.add(nextPerception);
@@ -84,9 +91,16 @@ public class PerceptionFilterController {
             if (!delayedPerceptions.isEmpty()){
                 perceptions = delayedPerceptions;
                 delayedPerceptions = new LinkedList<>();
-                if(filterIterator.hasNext()){
+
+                boolean hasFilter = false;
+                while(filterIterator.hasNext()) {
                     currentPerceptionFilter = filterIterator.next();
-                }else{
+                    if (currentPerceptionFilter.isActive()) {
+                        hasFilter=true;
+                        break;
+                    }
+                }
+                if(!hasFilter){
                     currentPerceptionFilter = null;
                 }
                 return getPerception();

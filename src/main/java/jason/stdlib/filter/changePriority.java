@@ -12,7 +12,7 @@ public class changePriority extends DefaultInternalAction {
     private static InternalAction singleton = null;
     public static InternalAction create() {
         if (singleton == null)
-            singleton = new activate();
+            singleton = new changePriority();
         return singleton;
     }
 
@@ -25,11 +25,15 @@ public class changePriority extends DefaultInternalAction {
 
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
-        String name = args[0].toString();
-        int priority = Integer.parseInt(args[1].toString());
+        try {
+            String name = args[0].toString();
+            int priority = Integer.parseInt(args[1].toString());
 
-        ts.getAg().getPfc().changePriority(name,priority);
+            ts.getAg().getPfc().changePriority(name, priority);
 
-        return true;
+            return true;
+        }catch (Exception e){
+            return false;
+        }
     }
 }

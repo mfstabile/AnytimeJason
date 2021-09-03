@@ -8,12 +8,24 @@ public class PerceptionFilterCondition {
 
     private FilterOperator comparator;
 
-    private String parameter;
+    private String parameterS;
+    private Double parameterN;
+
+    private boolean isNumber;
 
     public PerceptionFilterCondition(int index, FilterOperator comparator, String parameter) {
         this.index = index;
         this.comparator = comparator;
-        this.parameter = parameter;
+        this.parameterS = parameter;
+        try {
+            parameterN = Double.parseDouble(parameter);
+            isNumber = true;
+        }catch (Exception e){
+            if (comparator!=FilterOperator.EQ && comparator!=FilterOperator.NE){
+                System.out.println("Using numeric comparison on string on perception filter");
+                //TODO: Add exception
+            }
+        };
     }
 
     public int getIndex() {
@@ -24,8 +36,8 @@ public class PerceptionFilterCondition {
         return comparator;
     }
 
-    public String getParameter() {
-        return parameter;
+    public String getParameterString() {
+        return parameterS;
     }
 
     public boolean matches(Literal perception){
@@ -39,37 +51,42 @@ public class PerceptionFilterCondition {
             term = perception.getTerm(index-1).toString();
         }
 
-        try{
-            double termD = Double.parseDouble(term);
-            switch (comparator){
-                case EQ:
-                    return termD==Double.parseDouble(parameter);
-                case NE:
-                    return termD!=Double.parseDouble(parameter);
-                case GE:
-                    return termD>=Double.parseDouble(parameter);
-                case GT:
-                    return termD>Double.parseDouble(parameter);
-                case LE:
-                    return termD<=Double.parseDouble(parameter);
-                case LT:
-                    return termD<Double.parseDouble(parameter);
+        if(isNumber){
+            try {
+                double termD = Double.parseDouble(term);
+                switch (comparator) {
+                    case EQ:
+                        return termD == parameterN;
+                    case NE:
+                        return termD != parameterN;
+                    case GE:
+                        return termD >= parameterN;
+                    case GT:
+                        return termD > parameterN;
+                    case LE:
+                        return termD <= parameterN;
+                    case LT:
+                        return termD < parameterN;
+                }
+            }catch (Exception e){
+                return false;
             }
-        }catch(Exception e){
+        }
+        else{//is String
             switch (comparator){
                 case EQ:
-                    return term.equals(parameter);
+                    return term.equals(parameterS);
                 case NE:
-                    return !term.equals(parameter);
+                    return !term.equals(parameterS);
                 default:
-                    System.out.println("comparator errado");
+                    System.out.println("wrong comparator, returning false");
             }
         }
         return false;
     }
 
     public String toString(){
-        String text = "["+index + "," + comparator.toString() + "," + parameter +"]";
+        String text = "["+index + "," + comparator.toString() + "," + parameterS +"]";
         return text;
     }
 }

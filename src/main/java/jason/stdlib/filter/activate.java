@@ -25,10 +25,14 @@ public class activate extends DefaultInternalAction {
 
     @Override
     public Object execute(TransitionSystem ts, Unifier un, Term[] args) throws Exception {
-        String name = args[0].toString();
+        try {
+            String name = args[0].toString();
 
-        ts.getAg().getPfc().enableFilter(name);
+            ts.getAg().getPfc().enableFilter(name);
 
-        return true;
+            return true;
+        }catch (Exception e){
+            return false;
+        }
     }
 }
