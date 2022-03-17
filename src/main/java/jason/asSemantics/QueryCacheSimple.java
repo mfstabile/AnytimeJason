@@ -1,7 +1,7 @@
 package jason.asSemantics;
 
 import jason.asSyntax.Literal;
-import jason.profiling.QueryProfiling;
+import jason.infra.anytimeStructures.QueryProfiling;
 
 import java.util.HashMap;
 import java.util.Iterator;

@@ -39,7 +39,6 @@ import jason.JasonException;
 import jason.architecture.AgArch;
 import jason.asSemantics.ActionExec;
 import jason.asSemantics.Agent;
-import jason.asSemantics.Intention;
 import jason.asSyntax.*;
 import jason.asSyntax.directives.DirectiveProcessor;
 import jason.asSyntax.directives.Include;
@@ -626,7 +625,7 @@ public class RunCentralisedMAS extends BaseCentralisedMAS implements RunCentrali
             responseTimeMilis = Integer.parseInt(project.getInfrastructure().getParameter(1));
             System.out.println("responseTimeMilis: "+ responseTimeMilis);
         } catch (NumberFormatException e){
-            logger.severe("Response time and/or Probability distribution threshold not properly defined. Using default values");
+            logger.severe("Response time not properly defined. Using default values");
         }
 
         for (CentralisedAgArch ag : ags.values()) {
@@ -649,7 +648,7 @@ public class RunCentralisedMAS extends BaseCentralisedMAS implements RunCentrali
             }catch (Exception e){
                 logger.log(Level.SEVERE, ag.getAgName() + " - Default action not loaded correctly");
             }
-            ((CentralisedAgArchAnytimeAsynchronous) ag).setResponseTimeMilis(responseTimeMilis);
+            ((CentralisedAgArchAnytimeAsynchronous) ag).setResponseTimeMillis(responseTimeMilis);
             ((CentralisedAgArchAnytimeAsynchronous) ag).createProfiler();
         }
 

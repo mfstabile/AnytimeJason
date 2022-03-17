@@ -45,8 +45,9 @@ import jason.asSyntax.UnnamedVar;
 import jason.asSyntax.VarTerm;
 import jason.asSyntax.parser.ParseException;
 import jason.bb.BeliefBase;
+import jason.infra.anytimeStructures.ExecutionTimeManager;
 import jason.infra.centralised.CentralisedAgArchAnytimeAsynchronous;
-import jason.profiling.AnytimeProfiler;
+import jason.infra.anytimeStructures.AnytimeProfiler;
 import jason.runtime.Settings;
 import jason.stdlib.add_nested_source;
 import jason.stdlib.desire;
@@ -89,6 +90,7 @@ public class TransitionSystem implements Serializable {
     public boolean anytimeProfiling = true;
     public AnytimeProfiler anytimeProfiler = null;
     private int actionsUntilExternal = 0;
+    private ExecutionTimeManager etm;
 
     public TransitionSystem(Agent a, Circumstance c, Settings s, AgArch ar) {
         ag     = a;
@@ -1631,10 +1633,11 @@ public class TransitionSystem implements Serializable {
 
     public void anytimeSenseProfiler() {
         try {
+            System.out.println("asp1");
             synchronized (C.syncApPlanSense) {
                 ag.anytimeBUFProfiler(getAgArch().perceive());
             }
-
+            System.out.println("asp2");
             int amount = C.getMsgAmount();
             long begin = System.nanoTime();
             getAgArch().checkMail();
@@ -1642,13 +1645,14 @@ public class TransitionSystem implements Serializable {
             if(amount < C.getMsgAmount()){
                 anytimeProfiler.addTime("checkMail", time);
             }
-
-            while (resumeSense() && getAgArch().isRunning()) {
+            System.out.println("asp3");
+            while (resumeMessage() && getAgArch().isRunning()) {
                 begin = System.nanoTime();
                 applySemanticRuleSense();
                 time = System.nanoTime() - begin;
                 anytimeProfiler.addTime("message", time);
             }
+            System.out.println("asp4");
         } catch (Exception e) {
             logger.log(Level.SEVERE, "*** ERROR in the transition system (sense). "+C+"\nCreating a new C!", e);
             C.create();
@@ -1746,6 +1750,10 @@ public class TransitionSystem implements Serializable {
             return false;
         }
         return resumeActExecution;
+    }
+
+    public void setETM(ExecutionTimeManager etm) {
+        this.etm = etm;
     }
 
     // Auxiliary functions

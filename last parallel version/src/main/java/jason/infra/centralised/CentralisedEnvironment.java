@@ -72,11 +72,14 @@ public class CentralisedEnvironment implements EnvironmentInfraTier {
 
 
     public void informAgsEnvironmentChanged(String... agents) {
+        System.out.println("informAgsEnvironmentChanged0");
         if (agents.length == 0) {
             for (CentralisedAgArch ag: masRunner.getAgs().values()) {
                 ag.getTS().getAgArch().wakeUpSense();
             }
+            System.out.println("informAgsEnvironmentChanged1");
         } else {
+            System.out.println("informAgsEnvironmentChanged2");
             for (String agName: agents) {
                 CentralisedAgArch ag = masRunner.getAg(agName);
                 if (ag != null) {
@@ -89,7 +92,7 @@ public class CentralisedEnvironment implements EnvironmentInfraTier {
                     logger.log(Level.SEVERE, "Error sending message notification: agent " + agName + " does not exist!");
                 }
             }
-
+            System.out.println("informAgsEnvironmentChanged3");
         }
     }
 

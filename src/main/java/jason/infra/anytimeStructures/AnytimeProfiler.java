@@ -1,4 +1,4 @@
-package jason.profiling;
+package jason.infra.anytimeStructures;
 
 import com.google.gson.Gson;
 
@@ -265,3 +265,4 @@ public class AnytimeProfiler implements Serializable {
 //        }
 //    }
 }
+

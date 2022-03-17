@@ -920,7 +920,6 @@ public class Agent implements Serializable {
      *  @return the number of changes (add + dels)
      */
     public int anytimeBUFProfiler(Collection<Literal> percepts) {
-
         int updatedPercepts = 0;
         int createdEvents = 0;
 
@@ -943,7 +942,6 @@ public class Agent implements Serializable {
         long time = System.nanoTime() - begin;
         getTS().anytimeProfiler.addTime("clearPercepts", time);
         getTS().anytimeProfiler.addOccurrence("clearedPercepts", clearedPercepts);
-
 
         while (pfc.hasNext() && ts.resumeSense()) {
 
@@ -975,7 +973,6 @@ public class Agent implements Serializable {
         }
 
         Iterator<Literal> perceptsInBB = oldBBPercepts.iterator();
-
         while (perceptsInBB.hasNext() && ts.resumeSense()) {
 
             begin = System.nanoTime();
@@ -993,7 +990,6 @@ public class Agent implements Serializable {
             updatedPercepts++;
             getTS().anytimeProfiler.addTime("percept", time);
         }
-
         getTS().anytimeProfiler.addOccurrence("events",createdEvents);//TODO: events are also added by messages.
         getTS().anytimeProfiler.addOccurrence("percepts",updatedPercepts);
 

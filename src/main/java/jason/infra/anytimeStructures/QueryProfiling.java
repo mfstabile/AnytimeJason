@@ -1,4 +1,4 @@
-package jason.profiling;
+package jason.infra.anytimeStructures;
 
 import jason.asSemantics.Agent;
 import jason.asSyntax.Literal;

@@ -2,7 +2,7 @@ package jason.asSemantics;
 
 import jason.asSyntax.Literal;
 import jason.asSyntax.PredicateIndicator;
-import jason.profiling.QueryProfiling;
+import jason.infra.anytimeStructures.QueryProfiling;
 import jason.util.Pair;
 
 import java.util.ArrayList;
