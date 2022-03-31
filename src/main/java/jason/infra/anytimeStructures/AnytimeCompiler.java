@@ -58,9 +58,9 @@ public class AnytimeCompiler {
         psfActionOccurrence = linearInterpolator.interpolate(uniqueActionOccurrences.stream().mapToDouble(i->i).toArray(), uniqueActionOccurrencesCDF.stream().mapToDouble(Double::doubleValue).toArray());
 
         //Calculating the means and percentiles used in the optimization
-        meanTime.put("belief",getNumericalMean("timepercept")/1000);
+        meanTime.put("belief",(getNumericalMean("timepercept")/1000));
         meanTime.put("message",getNumericalMean("timemessage")/1000);
-        meanTime.put("deliberate",getNumericalMean("timeevent")/1000);
+        meanTime.put("deliberate",(getNumericalMean("timeevent")/1000));
         meanTime.put("act",getNumericalMean("timeaction")/1000);
 
         maxOccurrence.put("belief",get95ICP("occurrencepercepts"));
@@ -68,8 +68,22 @@ public class AnytimeCompiler {
         maxOccurrence.put("deliberate",get95ICP("occurrenceevents"));
         maxOccurrence.put("act",(double)Collections.max(actions));
 
-        setupTime.put("belief",getNumericalMean("timeclearPercepts")/1000);
+//        setupTime.put("belief",getNumericalMean("timeclearPercepts")/1000);
+        setupTime.put("belief",getNumericalMean("timeclearPercepts")*1/1000);
         setupTime.put("message",getNumericalMean("timecheckMail")/1000);
+
+        System.out.println("belief:" + (getNumericalMean("timepercept")/1000));
+        System.out.println("message:" + getNumericalMean("timemessage")/1000);
+        System.out.println("deliberate:" + (getNumericalMean("timeevent")/1000));
+        System.out.println("act:" + getNumericalMean("timeaction")/1000);
+
+        System.out.println("maxOc belief:"+get95ICP("occurrencepercepts"));
+        System.out.println("maxOc message:"+get95ICP("occurrencemessages"));
+        System.out.println("maxOc deliberate:"+get95ICP("occurrenceevents"));
+        System.out.println("maxOc act:"+(double)Collections.max(actions));
+
+        System.out.println("setup belief:"+getNumericalMean("timeclearPercepts")/1000);
+        System.out.println("setup message:"+getNumericalMean("timecheckMail")/1000);
 
         maxAllocation = maxAllocation();
     }
@@ -109,11 +123,7 @@ public class AnytimeCompiler {
         return answer;
     }
 
-    public void calculateExecutionTimes(int responseTimeMillis) {
-        calculateExecutionTimes(responseTimeMillis,0,0);
-    }
-
-    public void calculateExecutionTimes(int responseTimeMillis, double perceptionLimit, double deliberateLimit) {
+    public void calculateExecutionTimes(int responseTimeMillis, double perceptionLimit, double deliberateLimit, double perceptionLimiMax, double deliberateLimitMax) {
         int responseTimeMicro = (responseTimeMillis*1000);
 
         if(responseTimeMicro > maxAllocation){
@@ -147,7 +157,7 @@ public class AnytimeCompiler {
         calculatePerceptionAllocation(responseTimeMicro);
 
         //Calculating best time allocation via epsilon-method
-        double maximum = 0;
+        double maximumAQuality = 0;
         int bestP = -1;
         int bestD = -1;
         int bestA = -1;
@@ -157,6 +167,7 @@ public class AnytimeCompiler {
             int remaining = responseTimeMicro - allocP;
 
             double qP = perceptionQuality(allocP);
+
             if(qP<perceptionLimit){
                 break;
             }
@@ -166,13 +177,14 @@ public class AnytimeCompiler {
                 int allocA = remaining - allocD;
 
                 double qD = deliberationQuality(allocD, qP);
+
                 if (qD < deliberateLimit) {
                     break;
                 }
                 double qA = actionQuality(allocA, qD);
 
-                if (qA > maximum && qD>=perceptionLimit && qP > deliberateLimit) {
-                    maximum = qA;
+                if (qA > maximumAQuality && qP>=perceptionLimit && qD >= deliberateLimit && qP <= perceptionLimiMax && qD <= deliberateLimitMax) {
+                    maximumAQuality = qA;
                     bestP = allocP;
                     bestD = allocD;
                     bestA = allocA;
@@ -181,16 +193,19 @@ public class AnytimeCompiler {
         }
         Pair<Integer, Integer> perceptionAllocation = perceptsAlloc.get(bestP);
 
+        if(bestP < 0){
+            System.out.println("Error calculating time allocation. Allocation not found for time "+responseTimeMillis);
+        }
         if(!perceptsAlloc.containsKey(bestP)){
             System.out.println("Error calculating perception time allocation. Allocation not found for time "+bestP);
         }
 
-        System.out.println(beliefQuality(perceptionAllocation.getFirst()));
-        System.out.println(messageQuality(perceptionAllocation.getFirst()));
-        double bestqualp = perceptsQuality.get(bestP);
-        double bestquald = deliberationQuality(bestD,bestqualp);
-        System.out.println(bestquald);
-        System.out.println(actionQuality(bestA,bestquald));
+        System.out.println("b:"+beliefQuality(perceptionAllocation.getFirst()));
+        System.out.println("m:"+messageQuality(perceptionAllocation.getFirst()));
+        double bestQualP = perceptsQuality.get(bestP);
+        double bestQualD = deliberationQuality(bestD,bestQualP);
+        System.out.println("d:"+bestQualD);
+        System.out.println("a:"+actionQuality(bestA,bestQualD));
 
 
         allocationTimeMap = new HashMap<>();

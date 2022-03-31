@@ -866,14 +866,16 @@ public class Agent implements Serializable {
     public int anytimeBUF(Collection<Literal> percepts) {
 
         if (percepts == null) {
+            System.out.println("percepts null");
             return 0;
         }
-
+        System.out.println("percepts size:"+percepts.size());
         // stat
         int adds = 0;
         int dels = 0;
 
-        Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
+//        Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
+        Set<Literal> oldBBPercepts = ((DefaultBeliefBase)getBB()).getPerceptsSet();
         ((DefaultBeliefBase)getBB()).clearPerceptsSet();
         pfc.setPerceptions(percepts);
 
@@ -899,6 +901,12 @@ public class Agent implements Serializable {
             }
         }
 
+//        if(pfc.hasNext()){
+//            System.out.println("time ended");
+//        }else{
+//            System.out.println("perceptions ended");
+//        }
+
         Iterator<Literal> perceptsInBB = oldBBPercepts.iterator();
 
         while (perceptsInBB.hasNext() && ts.resumeSense()) {
@@ -911,7 +919,8 @@ public class Agent implements Serializable {
             te.setLiteral(l);
             ts.getC().addEvent(new Event(te, Intention.EmptyInt));
         }
-
+//        System.out.println("Perceptions added: "+ (adds));
+//        System.out.println("Perceptions deleted: "+ (dels));
         return adds + dels;
     }
 

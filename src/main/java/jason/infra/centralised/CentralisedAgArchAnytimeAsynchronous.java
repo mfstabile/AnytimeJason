@@ -125,7 +125,7 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         }
     }
 
-    public void createProfiler(){
+    public void createProfiler(double perceptionMin, double deliberateMin, double perceptionMax, double deliberateMax){
         ap = AnytimeProfiler.createProfiler(getAgName());
         getTS().anytimeProfiler = ap;
         isProfiling = !ap.isLoaded();
@@ -134,9 +134,8 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         if (!isProfiling) {
             System.out.println("Agent "+ agName +" is NOT profiling");
             ac = new AnytimeCompiler(ap);
-            ac.calculateExecutionTimes(responseTimeMillis);
+            ac.calculateExecutionTimes(responseTimeMillis, perceptionMin, deliberateMin, perceptionMax, deliberateMax);
             etm = new ExecutionTimeManager(ac.getAllocationTimeMap());
-            getTS().setETM(etm);
         }else{
             System.out.println("Agent "+ agName +" is profiling");
         }
@@ -213,10 +212,6 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         this.defaultAction = defaultAction;
     }
 
-//    public int getResponseTimeMilis() {
-//        return responseTimeMilis;
-//    }
-
     public void setResponseTimeMillis(int responseTimeMillis) {
         this.responseTimeMillis = responseTimeMillis;
 //        System.out.println("new responseTimeMilis: "+ this.responseTimeMilis);
@@ -263,7 +258,10 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
     Callable<Long> deliberateRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
-        ts.anytimeDeliberate();
+        do{
+            ts.anytimeDeliberate();
+        }while (System.nanoTime() < begin+etm.getDeliberateMinimumAllocation());
+
         if(etm.lock(Component.DELIBERATE)){
             etm.getCondition(Component.DELIBERATE).signalAll();
             etm.unlock(Component.DELIBERATE);
@@ -274,7 +272,10 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
     Callable<Long> actRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
-        ts.anytimeAct();
+        do{
+            ts.anytimeAct();
+        }while (System.nanoTime() < begin+etm.getActMinimumAllocation());
+
         if(etm.lock(Component.ACT)){
             etm.getCondition(Component.ACT).signalAll();
             etm.unlock(Component.ACT);
@@ -306,17 +307,11 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         getTS().setResumeDeliberateExecution(true);
         getTS().setResumeActExecution(true);
         try {
-            System.out.println("start sense");
             Future<Boolean> futureSense = executor.submit(senseRunnableProfiler);
-            System.out.println("end sense");
             futureSense.get();
-            System.out.println("start deliberate");
             Future<Boolean> futureDeliberate = executor.submit(deliberateRunnableProfiler);
-            System.out.println("end deliberate");
             futureDeliberate.get();
-            System.out.println("start act");
             Future<Boolean> futureAct = executor.submit(actRunnableProfiler);
-            System.out.println("end act");
             futureAct.get();
 
             long begin = System.nanoTime();
@@ -347,16 +342,12 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         getTS().setResumeMessageExecution(true);
         getTS().setResumeDeliberateExecution(true);
         getTS().setResumeActExecution(true);
-        int belLocks = 0;
-        int messLocks = 0;
-        int delibLocks = 0;
-        int actLocks=0;
+
         try {
             do {
                 if (etm.hasTime(Component.SENSE)) {
                     etm.lock(Component.SENSE);
                     Future<Long> futureSense = executor.submit(senseRunnable);
-                    belLocks++;
                     if (etm.getCondition(Component.SENSE).await(etm.getSenseCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.SENSE, futureSense.get());
                     } else {
@@ -369,7 +360,6 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                 if (etm.hasTime(Component.MESSAGE)) {
                     etm.lock(Component.MESSAGE);
                     Future<Long> futureMessage = executor.submit(messageRunnable);
-                    messLocks++;
                     if (etm.getCondition(Component.MESSAGE).await(etm.getMessageCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.MESSAGE, futureMessage.get());
                     } else {
@@ -382,7 +372,6 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                 if (etm.hasTime(Component.DELIBERATE)) {
                     etm.lock(Component.DELIBERATE);
                     Future<Long> futureDeliberate = executor.submit(deliberateRunnable);
-                    delibLocks++;
                     if (etm.getCondition(Component.DELIBERATE).await(etm.getDeliberateCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.DELIBERATE, futureDeliberate.get());
                     } else {
@@ -395,7 +384,6 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                 if (etm.hasTime(Component.ACT)) {
                     etm.lock(Component.ACT);
                     Future<Long> futureAct = executor.submit(actRunnable);
-                    actLocks++;
                     if (etm.getCondition(Component.ACT).await(etm.getActCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.ACT, futureAct.get());
                     } else {
@@ -406,7 +394,6 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                 }
             } while (etm.doNewCycle());
 
-            System.out.println(belLocks+" belLocks / "+messLocks+" messLocks / " + delibLocks+" deliblocks / "+actLocks+" actlocks");
 //            if(getTS().getC().getAPQ().size()>1){
 //                System.out.println("multiple actions");
 //            }

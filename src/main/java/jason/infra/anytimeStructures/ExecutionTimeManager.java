@@ -13,6 +13,12 @@ public class ExecutionTimeManager {
     private long deliberateMaximumAllocation = 0;
     private long actMaximumAllocation = 0;
 
+    private long senseMinimumAllocation = 0;
+    private long messageMinimumAllocation = 0;
+    private long deliberateMinimumAllocation = 0;
+    private long actMinimumAllocation = 0;
+    private int  maximumIterations=100;
+
     private long senseCurrentAllocation = 0;
     private long messageCurrentAllocation = 0;
     private long deliberateCurrentAllocation = 0;
@@ -91,7 +97,24 @@ public class ExecutionTimeManager {
         }
     }
 
+    public long getSenseMinimumAllocation() {
+        return senseMinimumAllocation;
+    }
+
+    public long getMessageMinimumAllocation() {
+        return messageMinimumAllocation;
+    }
+
+    public long getDeliberateMinimumAllocation() {
+        return deliberateMinimumAllocation;
+    }
+
+    public long getActMinimumAllocation() {
+        return actMinimumAllocation;
+    }
+
     public long getSenseCurrentAllocation() {
+        System.out.println("sense remaining: "+senseCurrentAllocation);
         return senseCurrentAllocation;
     }
 
@@ -112,6 +135,11 @@ public class ExecutionTimeManager {
         messageCurrentAllocation = messageMaximumAllocation;
         deliberateCurrentAllocation = deliberateMaximumAllocation;
         actCurrentAllocation = actMaximumAllocation;
+
+        senseMinimumAllocation = senseMaximumAllocation / maximumIterations;
+        messageMinimumAllocation = messageMaximumAllocation / maximumIterations;
+        deliberateMinimumAllocation = deliberateMaximumAllocation / maximumIterations;
+        actMinimumAllocation = actMaximumAllocation / maximumIterations;
     }
 
     public void deduceTime(Component component, long time) {
@@ -141,6 +169,7 @@ public class ExecutionTimeManager {
     public void endTime(Component component) {
         switch (component) {
             case SENSE:
+                System.out.println("Ending sense time");
                 senseCurrentAllocation = 0;
                 break;
             case MESSAGE:

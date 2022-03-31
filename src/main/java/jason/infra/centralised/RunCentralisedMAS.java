@@ -621,8 +621,20 @@ public class RunCentralisedMAS extends BaseCentralisedMAS implements RunCentrali
         System.out.println("Creating Anytime Agents");
 
         int responseTimeMilis = 3000;
+        double perceptionMin = 0;
+        double deliberateMin = 0;
+        double perceptionMax = 1;
+        double deliberateMax = 1;
         try {
             responseTimeMilis = Integer.parseInt(project.getInfrastructure().getParameter(1));
+            if (project.getInfrastructure().getParametersArray().length > 2) {
+                perceptionMin = Double.parseDouble(project.getInfrastructure().getParameter(2));
+                deliberateMin = Double.parseDouble(project.getInfrastructure().getParameter(3));
+            }
+            if (project.getInfrastructure().getParametersArray().length > 4) {
+                perceptionMax = Double.parseDouble(project.getInfrastructure().getParameter(4));
+                deliberateMax = Double.parseDouble(project.getInfrastructure().getParameter(5));
+            }
             System.out.println("responseTimeMilis: "+ responseTimeMilis);
         } catch (NumberFormatException e){
             logger.severe("Response time not properly defined. Using default values");
@@ -646,10 +658,10 @@ public class RunCentralisedMAS extends BaseCentralisedMAS implements RunCentrali
                 ActionExec ae = new ActionExec(body, null);
                 ((CentralisedAgArchAnytimeAsynchronous) ag).setDefaultAction(ae);
             }catch (Exception e){
-                logger.log(Level.SEVERE, ag.getAgName() + " - Default action not loaded correctly");
+                logger.log(Level.SEVERE, ag.getAgName() + " - Default action not correctly defined");
             }
             ((CentralisedAgArchAnytimeAsynchronous) ag).setResponseTimeMillis(responseTimeMilis);
-            ((CentralisedAgArchAnytimeAsynchronous) ag).createProfiler();
+            ((CentralisedAgArchAnytimeAsynchronous) ag).createProfiler(perceptionMin,deliberateMin,perceptionMax,deliberateMax);
         }
 
 
