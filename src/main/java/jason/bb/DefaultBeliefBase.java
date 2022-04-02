@@ -102,12 +102,12 @@ public class DefaultBeliefBase extends BeliefBase implements Serializable {
 
     public int clearPerceptsSet() {
         int clearedPercepts = 0;
-//        Iterator<Literal> perceptsInBB = this.getPercepts();
-//        while (perceptsInBB.hasNext()) {
-//            perceptsInBB.next();
-//            perceptsInBB.remove();
-//            clearedPercepts++;
-//        }
+        Iterator<Literal> perceptsInBB = this.getPercepts();
+        while (perceptsInBB.hasNext()) {
+            perceptsInBB.next();
+            perceptsInBB.remove();
+            clearedPercepts++;
+        }
         this.percepts = new HashSet<>();
         return clearedPercepts;
     }

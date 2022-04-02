@@ -114,7 +114,7 @@ public class ExecutionTimeManager {
     }
 
     public long getSenseCurrentAllocation() {
-        System.out.println("sense remaining: "+senseCurrentAllocation);
+//        System.out.println("sense remaining: "+senseCurrentAllocation);
         return senseCurrentAllocation;
     }
 
@@ -169,7 +169,7 @@ public class ExecutionTimeManager {
     public void endTime(Component component) {
         switch (component) {
             case SENSE:
-                System.out.println("Ending sense time");
+//                System.out.println("Ending sense time");
                 senseCurrentAllocation = 0;
                 break;
             case MESSAGE:

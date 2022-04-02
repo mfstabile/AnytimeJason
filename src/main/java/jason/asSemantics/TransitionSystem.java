@@ -90,6 +90,7 @@ public class TransitionSystem implements Serializable {
     public boolean anytimeProfiling = true;
     public AnytimeProfiler anytimeProfiler = null;
     private int actionsUntilExternal = 0;
+    private int eventsUntilExternal = 0;
 
     public TransitionSystem(Agent a, Circumstance c, Settings s, AgArch ar) {
         ag     = a;
@@ -438,11 +439,13 @@ public class TransitionSystem implements Serializable {
         // Rule for atomic, events from atomic intention have priority
         C.SE = C.removeAtomicEvent();
         if (C.SE != null) {
+            eventsUntilExternal++;
             stepDeliberate = State.RelPl;
             return;
         }
 
         if (C.hasEvent()) {
+            eventsUntilExternal++;
             // Rule SelEv1
             C.SE = ag.selectEvent(C.getEvents());
             if (logger.isLoggable(Level.FINE))
@@ -813,9 +816,11 @@ public class TransitionSystem implements Serializable {
                 C.APQ.add(new DelayedAction(ae, curInt));
                 C.addPendingAction(ae);
                 if (anytimeProfiling){
+                    anytimeProfiler.addOccurrence("events",eventsUntilExternal);
                     anytimeProfiler.addOccurrence("action",actionsUntilExternal);
-                    actionsUntilExternal = 0;
                 }
+                actionsUntilExternal = 0;
+                eventsUntilExternal = 0;
             }else {
 //                LOG.info("WRONG_-_-_Executing action " + h + "<->" + body );
                 C.A = new ActionExec(body, curInt);
@@ -1249,6 +1254,7 @@ public class TransitionSystem implements Serializable {
         return evtAdded;
     }
 
+
     // only add External Event if it is relevant in respect to the PlanLibrary
     public void updateEvents(Event e) {
         // Note: we have to add events even if they are not relevant to
@@ -1655,7 +1661,8 @@ public class TransitionSystem implements Serializable {
     }
 
     public boolean resumeSense(){
-        return resumeSenseExecution;
+        return true;
+//        return resumeSenseExecution;
     }
     public boolean resumeMessage(){
         if (stepSense == State.SelEv){

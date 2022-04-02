@@ -866,46 +866,36 @@ public class Agent implements Serializable {
     public int anytimeBUF(Collection<Literal> percepts) {
 
         if (percepts == null) {
-            System.out.println("percepts null");
             return 0;
         }
-        System.out.println("percepts size:"+percepts.size());
         // stat
         int adds = 0;
         int dels = 0;
 
-//        Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
-        Set<Literal> oldBBPercepts = ((DefaultBeliefBase)getBB()).getPerceptsSet();
+        Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
         ((DefaultBeliefBase)getBB()).clearPerceptsSet();
         pfc.setPerceptions(percepts);
 
-//        Iterator<Literal> perceptsIter = percepts.iterator();
-
         while (pfc.hasNext() && ts.resumeSense()) {
-//            Literal l = perceptsIter.next();
             Literal l = pfc.getPerception();
-            l.addAnnot(BeliefBase.TPercept);
+
+            Literal lp = l.copy().forceFullLiteralImpl();
+            lp.addAnnot(BeliefBase.TPercept);
+
             if (oldBBPercepts.contains(l)) {
-                Literal lp = new StructureWrapperForLiteral(l).getLiteral().copy().forceFullLiteralImpl();
-                lp.addAnnot(BeliefBase.TPercept);
                 getBB().add(lp);
                 oldBBPercepts.remove(l);
             } else {
                 //add new perceptions to BB
-                Literal lp = new StructureWrapperForLiteral(l).getLiteral().copy().forceFullLiteralImpl();
-                lp.addAnnot(BeliefBase.TPercept);
                 if (getBB().add(lp)) {
                     adds++;
-                    ts.updateEvents(new Event(new Trigger(TEOperator.add, TEType.belief, lp), Intention.EmptyInt));
+                    Trigger te = new Trigger(TEOperator.add, TEType.belief, lp);
+                    if (ts.getC().hasListener() || pl.hasCandidatePlan(te)) {
+                        ts.updateEvents(new Event(te, Intention.EmptyInt));
+                    }
                 }
             }
         }
-
-//        if(pfc.hasNext()){
-//            System.out.println("time ended");
-//        }else{
-//            System.out.println("perceptions ended");
-//        }
 
         Iterator<Literal> perceptsInBB = oldBBPercepts.iterator();
 
@@ -914,13 +904,13 @@ public class Agent implements Serializable {
 
             dels++;
             Trigger te = new Trigger(TEOperator.del, TEType.belief, l);
-            l = ASSyntax.createLiteral(l.getFunctor(), l.getTermsArray());
-            l.addAnnot(BeliefBase.TPercept);
-            te.setLiteral(l);
-            ts.getC().addEvent(new Event(te, Intention.EmptyInt));
+            if (ts.getC().hasListener() || pl.hasCandidatePlan(te)) {
+                l = ASSyntax.createLiteral(l.getFunctor(), l.getTermsArray());
+                l.addAnnot(BeliefBase.TPercept);
+                te.setLiteral(l);
+                ts.getC().addEvent(new Event(te, Intention.EmptyInt));
+            }
         }
-//        System.out.println("Perceptions added: "+ (adds));
-//        System.out.println("Perceptions deleted: "+ (dels));
         return adds + dels;
     }
 
@@ -930,7 +920,7 @@ public class Agent implements Serializable {
      */
     public int anytimeBUFProfiler(Collection<Literal> percepts) {
         int updatedPercepts = 0;
-        int createdEvents = 0;
+//        int createdEvents = 0;
 
         if (percepts == null) {
             return 0;
@@ -955,24 +945,24 @@ public class Agent implements Serializable {
         while (pfc.hasNext() && ts.resumeSense()) {
 
             begin = System.nanoTime();
-
             updatedPercepts++;
-//            Literal l = perceptsIter.next();
+
             Literal l = pfc.getPerception();
-            l.addAnnot(BeliefBase.TPercept);
+            Literal lp = l.copy().forceFullLiteralImpl();
+            lp.addAnnot(BeliefBase.TPercept);
+
             if (oldBBPercepts.contains(l)) {
-                Literal lp = new StructureWrapperForLiteral(l).getLiteral().copy().forceFullLiteralImpl();
-                lp.addAnnot(BeliefBase.TPercept);
                 getBB().add(lp);
                 oldBBPercepts.remove(l);
             } else {
                 //add new perceptions to BB
-                Literal lp = new StructureWrapperForLiteral(l).getLiteral().copy().forceFullLiteralImpl();
-                lp.addAnnot(BeliefBase.TPercept);
                 if (getBB().add(lp)) {
                     adds++;
-                    ts.updateEvents(new Event(new Trigger(TEOperator.add, TEType.belief, lp), Intention.EmptyInt));
-                    createdEvents++;
+                    Trigger te = new Trigger(TEOperator.add, TEType.belief, lp);
+//                    if (ts.getC().hasListener() || pl.hasCandidatePlan(te)) {
+                        ts.updateEvents(new Event(te, Intention.EmptyInt));
+//                        createdEvents++;
+//                    }
                 }
             }
 
@@ -989,19 +979,20 @@ public class Agent implements Serializable {
             Literal l = perceptsInBB.next();
             dels++;
             Trigger te = new Trigger(TEOperator.del, TEType.belief, l);
-            l = ASSyntax.createLiteral(l.getFunctor(), l.getTermsArray());
-            l.addAnnot(BeliefBase.TPercept);
-            te.setLiteral(l);
-            ts.getC().addEvent(new Event(te, Intention.EmptyInt));
+//            if (ts.getC().hasListener() || pl.hasCandidatePlan(te)) {
+                l = ASSyntax.createLiteral(l.getFunctor(), l.getTermsArray());
+                l.addAnnot(BeliefBase.TPercept);
+                te.setLiteral(l);
+                ts.getC().addEvent(new Event(te, Intention.EmptyInt));
+//                createdEvents++;
+//            }
 
             time = System.nanoTime() - begin;
-            createdEvents++;
             updatedPercepts++;
             getTS().anytimeProfiler.addTime("percept", time);
         }
-        getTS().anytimeProfiler.addOccurrence("events",createdEvents);//TODO: events are also added by messages.
+//        getTS().anytimeProfiler.addOccurrence("events",createdEvents);//TODO: events are also added by messages.
         getTS().anytimeProfiler.addOccurrence("percepts",updatedPercepts);
-
 
         return adds + dels;
     }
