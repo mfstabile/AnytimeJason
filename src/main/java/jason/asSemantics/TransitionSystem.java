@@ -1,13 +1,7 @@
 package jason.asSemantics;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -1611,6 +1605,7 @@ public class TransitionSystem implements Serializable {
         try {
 //            do {
                 synchronized (C.syncApPlanSense) {
+//                    ag.anytimeBUF(getAgArch().perceive());
                     ag.anytimeBUF(getAgArch().perceive());
                 }
 //                resumeSenseExecution = false;
@@ -1628,8 +1623,6 @@ public class TransitionSystem implements Serializable {
             while (resumeMessage() && getAgArch().isRunning()) {
                 applySemanticRuleSense();
             }
-            resumeSenseExecution = false;
-            resumeMessageExecution = false;
         } catch (Exception e) {
             logger.log(Level.SEVERE, "*** ERROR in the transition system (sense). "+C+"\nCreating a new C!", e);
             C.create();
@@ -1638,11 +1631,17 @@ public class TransitionSystem implements Serializable {
 
     public void anytimeSenseProfiler() {
         try {
+            long begin = System.nanoTime();
             synchronized (C.syncApPlanSense) {
-                ag.anytimeBUFProfiler(getAgArch().perceive());
+                Collection<Literal> perceptions = getAgArch().perceive();
+                long time = System.nanoTime() - begin;
+                if(perceptions != null){
+                    anytimeProfiler.addTime("perceive", time);
+                }
+                ag.anytimeBUFProfiler(perceptions);
             }
             int amount = C.getMsgAmount();
-            long begin = System.nanoTime();
+            begin = System.nanoTime();
             getAgArch().checkMail();
             long time = System.nanoTime() - begin;
             if(amount < C.getMsgAmount()){
@@ -1661,8 +1660,8 @@ public class TransitionSystem implements Serializable {
     }
 
     public boolean resumeSense(){
-        return true;
-//        return resumeSenseExecution;
+//        return true;
+        return resumeSenseExecution;
     }
     public boolean resumeMessage(){
         if (stepSense == State.SelEv){

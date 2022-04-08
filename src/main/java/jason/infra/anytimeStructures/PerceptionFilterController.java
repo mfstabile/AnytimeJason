@@ -25,7 +25,6 @@ public class PerceptionFilterController {
         while(filterIterator.hasNext()) {
             currentPerceptionFilter = filterIterator.next();
             if (currentPerceptionFilter.isActive()) {
-                System.out.println("Using filter:" + currentPerceptionFilter.getName());
                 return;
             }
         }

@@ -1,22 +1,15 @@
 package jason.environment;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import jason.asSemantics.Unifier;
+import jason.asSyntax.Literal;
+import jason.asSyntax.Structure;
+
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import jason.asSemantics.Unifier;
-import jason.asSyntax.Literal;
-import jason.asSyntax.Structure;
 
 /**
  * It is a base class for Environment, it is overridden by the user
@@ -111,6 +104,10 @@ public class Environment {
         if (environmentInfraTier != null) {
             environmentInfraTier.informAgsEnvironmentChanged(agents);
         }
+    }
+
+    public boolean isUptodateAgs(String agName){
+        return uptodateAgs.contains(agName);
     }
 
     /**

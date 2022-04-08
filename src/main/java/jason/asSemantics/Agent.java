@@ -864,7 +864,6 @@ public class Agent implements Serializable {
      *  @return the number of changes (add + dels)
      */
     public int anytimeBUF(Collection<Literal> percepts) {
-
         if (percepts == null) {
             return 0;
         }
@@ -911,6 +910,8 @@ public class Agent implements Serializable {
                 ts.getC().addEvent(new Event(te, Intention.EmptyInt));
             }
         }
+
+        System.out.println("ADDED perceptions" + adds);
         return adds + dels;
     }
 
@@ -920,7 +921,6 @@ public class Agent implements Serializable {
      */
     public int anytimeBUFProfiler(Collection<Literal> percepts) {
         int updatedPercepts = 0;
-//        int createdEvents = 0;
 
         if (percepts == null) {
             return 0;
@@ -959,10 +959,7 @@ public class Agent implements Serializable {
                 if (getBB().add(lp)) {
                     adds++;
                     Trigger te = new Trigger(TEOperator.add, TEType.belief, lp);
-//                    if (ts.getC().hasListener() || pl.hasCandidatePlan(te)) {
-                        ts.updateEvents(new Event(te, Intention.EmptyInt));
-//                        createdEvents++;
-//                    }
+                    ts.updateEvents(new Event(te, Intention.EmptyInt));
                 }
             }
 
@@ -979,19 +976,15 @@ public class Agent implements Serializable {
             Literal l = perceptsInBB.next();
             dels++;
             Trigger te = new Trigger(TEOperator.del, TEType.belief, l);
-//            if (ts.getC().hasListener() || pl.hasCandidatePlan(te)) {
                 l = ASSyntax.createLiteral(l.getFunctor(), l.getTermsArray());
                 l.addAnnot(BeliefBase.TPercept);
                 te.setLiteral(l);
                 ts.getC().addEvent(new Event(te, Intention.EmptyInt));
-//                createdEvents++;
-//            }
 
             time = System.nanoTime() - begin;
             updatedPercepts++;
             getTS().anytimeProfiler.addTime("percept", time);
         }
-//        getTS().anytimeProfiler.addOccurrence("events",createdEvents);//TODO: events are also added by messages.
         getTS().anytimeProfiler.addOccurrence("percepts",updatedPercepts);
 
         return adds + dels;

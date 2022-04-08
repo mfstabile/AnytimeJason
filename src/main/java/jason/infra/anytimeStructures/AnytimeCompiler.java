@@ -13,11 +13,11 @@ public class AnytimeCompiler {
     private AnytimeProfiler ap = null;
     private HashMap<String, EmpiricalDistribution> distributionMap = new HashMap<>();
     private PolynomialSplineFunction psfActionOccurrence = null;
-    private HashMap<String,Double> meanTime = new HashMap<>();
+    private HashMap<String,Double> meanTimeMicro = new HashMap<>();
     private HashMap<String,Double> maxOccurrence = new HashMap<>();
-    private HashMap<String,Double> setupTime = new HashMap<>();
-    public HashMap<String,Long> allocationTimeMap = new HashMap<>();
-    private double maxAllocation;
+    private HashMap<String,Double> setupTimeMicro = new HashMap<>();
+    public HashMap<String,Long> allocationTimeMapNano = new HashMap<>();
+    private double maxAllocationMicro;
 
     public AnytimeCompiler(AnytimeProfiler ap){
         //Creating Empirical Distributions for the profiled data
@@ -58,47 +58,34 @@ public class AnytimeCompiler {
         psfActionOccurrence = linearInterpolator.interpolate(uniqueActionOccurrences.stream().mapToDouble(i->i).toArray(), uniqueActionOccurrencesCDF.stream().mapToDouble(Double::doubleValue).toArray());
 
         //Calculating the means and percentiles used in the optimization
-        meanTime.put("belief",(getNumericalMean("timepercept")/1000));
-        meanTime.put("message",getNumericalMean("timemessage")/1000);
-        meanTime.put("deliberate",(getNumericalMean("timeevent")/1000));
-        meanTime.put("act",getNumericalMean("timeaction")/1000);
+        meanTimeMicro.put("belief",(getNumericalMean("timepercept")/1000));
+        meanTimeMicro.put("message",getNumericalMean("timemessage")/1000);
+        meanTimeMicro.put("deliberate",(getNumericalMean("timeevent")/1000));
+        meanTimeMicro.put("act",getNumericalMean("timeaction")/1000);
 
         maxOccurrence.put("belief",get95ICP("occurrencepercepts"));
         maxOccurrence.put("message",get95ICP("occurrencemessages"));
         maxOccurrence.put("deliberate",get95ICP("occurrenceevents"));
         maxOccurrence.put("act",(double)Collections.max(actions));
 
-//        setupTime.put("belief",getNumericalMean("timeclearPercepts")/1000);
-        setupTime.put("belief",getNumericalMean("timeclearPercepts")*1/1000);
-        setupTime.put("message",getNumericalMean("timecheckMail")/1000);
+        setupTimeMicro.put("belief",(getNumericalMean("timeclearPercepts")+getNumericalMean("timeperceive"))/1000);
+        setupTimeMicro.put("message",getNumericalMean("timecheckMail")/1000);
 
-        System.out.println("belief:" + (getNumericalMean("timepercept")/1000));
-        System.out.println("message:" + getNumericalMean("timemessage")/1000);
-        System.out.println("deliberate:" + (getNumericalMean("timeevent")/1000));
-        System.out.println("act:" + getNumericalMean("timeaction")/1000);
-
-        System.out.println("maxOc belief:"+get95ICP("occurrencepercepts"));
-        System.out.println("maxOc message:"+get95ICP("occurrencemessages"));
-        System.out.println("maxOc deliberate:"+get95ICP("occurrenceevents"));
-        System.out.println("maxOc act:"+(double)Collections.max(actions));
-
-        System.out.println("setup belief:"+getNumericalMean("timeclearPercepts")/1000);
-        System.out.println("setup message:"+getNumericalMean("timecheckMail")/1000);
-
-        maxAllocation = maxAllocation();
+        maxAllocationMicro = maxAllocationMicro();
     }
 
-    private double maxAllocation(){
-        double perceptsTime = maxOccurrence.get("belief")*meanTime.get("belief") + setupTime.get("belief");
-        double messagesTime = maxOccurrence.get("message")*meanTime.get("message") + setupTime.get("message");
-        double deliberateTime = maxOccurrence.get("deliberate")*meanTime.get("deliberate");
-        double actTime = maxOccurrence.get("act")*meanTime.get("act");
+    private double maxAllocationMicro(){
+        double perceptsTime = maxOccurrence.get("belief")* meanTimeMicro.get("belief") + setupTimeMicro.get("belief");
+        double messagesTime = maxOccurrence.get("message")* meanTimeMicro.get("message") + setupTimeMicro.get("message");
+        double deliberateTime = maxOccurrence.get("deliberate")* meanTimeMicro.get("deliberate");
+        double actTime = maxOccurrence.get("act")* meanTimeMicro.get("act");
+        System.out.println("max act time: "+actTime);
 
         return perceptsTime+messagesTime+deliberateTime+actTime;
     }
 
-    public HashMap<String,Long> getAllocationTimeMap(){
-        return allocationTimeMap;
+    public HashMap<String,Long> getAllocationTimeMapNano(){
+        return allocationTimeMapNano;
     }
 
     private double getNumericalMean(String key){
@@ -125,30 +112,30 @@ public class AnytimeCompiler {
 
     public void calculateExecutionTimes(int responseTimeMillis, double perceptionLimit, double deliberateLimit, double perceptionLimiMax, double deliberateLimitMax) {
         int responseTimeMicro = (responseTimeMillis*1000);
+        System.out.println("maxAllocationMicro: "+maxAllocationMicro);
+        if(responseTimeMicro > maxAllocationMicro){
+            int remaining = responseTimeMicro-(int) maxAllocationMicro;
 
-        if(responseTimeMicro > maxAllocation){
-            int remaining = responseTimeMicro-(int)maxAllocation;
+            double perceptsTime = maxOccurrence.get("belief")* meanTimeMicro.get("belief") + setupTimeMicro.get("belief");
+            double messagesTime = maxOccurrence.get("message")* meanTimeMicro.get("message") + setupTimeMicro.get("message");
+            double deliberateTime = maxOccurrence.get("deliberate")* meanTimeMicro.get("deliberate");
+            double actTime = maxOccurrence.get("act")* meanTimeMicro.get("act");
 
-            double perceptsTime = maxOccurrence.get("belief")*meanTime.get("belief") + setupTime.get("belief");
-            double messagesTime = maxOccurrence.get("message")*meanTime.get("message") + setupTime.get("message");
-            double deliberateTime = maxOccurrence.get("deliberate")*meanTime.get("deliberate");
-            double actTime = maxOccurrence.get("act")*meanTime.get("act");
-
-            double perceptsProportion = perceptsTime/maxAllocation;
-            double messagesProportion = messagesTime/maxAllocation;
-            double deliberateProportion = deliberateTime/maxAllocation;
-            double actProportion = actTime/maxAllocation;
+            double perceptsProportion = perceptsTime/ maxAllocationMicro;
+            double messagesProportion = messagesTime/ maxAllocationMicro;
+            double deliberateProportion = deliberateTime/ maxAllocationMicro;
+            double actProportion = actTime/ maxAllocationMicro;
 
             double perceptsAllocation = perceptsTime + (remaining*perceptsProportion);
             double messagesAllocation = messagesTime + (remaining*messagesProportion);
             double deliberateAllocation = deliberateTime + (remaining*deliberateProportion);
             double actAllocation = actTime + (remaining*actProportion);
 
-            allocationTimeMap = new HashMap<>();
-            allocationTimeMap.put("perception",(long)(perceptsAllocation)*1000);
-            allocationTimeMap.put("message",(long)(messagesAllocation)*1000);
-            allocationTimeMap.put("deliberation",(long)(deliberateAllocation)*1000);
-            allocationTimeMap.put("action",(long)(actAllocation)*1000);
+            allocationTimeMapNano = new HashMap<>();
+            allocationTimeMapNano.put("perception",(long)(perceptsAllocation)*1000);
+            allocationTimeMapNano.put("message",(long)(messagesAllocation)*1000);
+            allocationTimeMapNano.put("deliberation",(long)(deliberateAllocation)*1000);
+            allocationTimeMapNano.put("action",(long)(actAllocation)*1000);
             printAllocation();
             return;
         }
@@ -162,7 +149,7 @@ public class AnytimeCompiler {
         int bestD = -1;
         int bestA = -1;
 
-        for (int allocP = responseTimeMicro; allocP > 0; allocP--) {
+        for (int allocP = responseTimeMicro; allocP > 0; allocP-=10) {
 
             int remaining = responseTimeMicro - allocP;
 
@@ -172,7 +159,7 @@ public class AnytimeCompiler {
                 break;
             }
 
-            for (int allocD = remaining; allocD > 0; allocD--) {
+            for (int allocD = remaining; allocD > 0; allocD-=10) {
 
                 int allocA = remaining - allocD;
 
@@ -208,11 +195,17 @@ public class AnytimeCompiler {
         System.out.println("a:"+actionQuality(bestA,bestQualD));
 
 
-        allocationTimeMap = new HashMap<>();
-        allocationTimeMap.put("perception",Long.valueOf(perceptionAllocation.getFirst())*1000);
-        allocationTimeMap.put("message",Long.valueOf(perceptionAllocation.getSecond())*1000);
-        allocationTimeMap.put("deliberation",Long.valueOf(bestD)*1000);
-        allocationTimeMap.put("action",Long.valueOf(bestA)*1000);
+        allocationTimeMapNano = new HashMap<>();
+//        allocationTimeMapNano.put("perception",Long.valueOf(perceptionAllocation.getFirst())*1000);
+//        allocationTimeMapNano.put("message",Long.valueOf(perceptionAllocation.getSecond())*1000);
+//        allocationTimeMapNano.put("deliberation",Long.valueOf(bestD)*1000);
+//        allocationTimeMapNano.put("action",Long.valueOf(bestA)*1000);
+
+        allocationTimeMapNano.put("perception",5000000L);
+        allocationTimeMapNano.put("message",1000L);
+        allocationTimeMapNano.put("deliberation",5000000L);
+        allocationTimeMapNano.put("action",5000000L);
+
         printAllocation();
     }
 
@@ -225,7 +218,7 @@ public class AnytimeCompiler {
         if(inputQuality<=0){
             return 0;
         }
-        double quality = timeAllocated/meanTime.get("deliberate")/(maxOccurrence.get("deliberate")*inputQuality);
+        double quality = timeAllocated/ meanTimeMicro.get("deliberate")/(maxOccurrence.get("deliberate")*inputQuality);
         if(quality>1){
             quality=1;
         }
@@ -237,7 +230,7 @@ public class AnytimeCompiler {
             return 0;
         }
         double[] knots = psfActionOccurrence.getKnots();
-        double actions = timeAllocated/meanTime.get("act");
+        double actions = timeAllocated/ meanTimeMicro.get("act");
         double quality = 0;
         if(actions < knots[0]){
             return 0;
@@ -278,9 +271,9 @@ public class AnytimeCompiler {
     }
 
     private double messageQuality(int allocTime){
-        double messageTime = meanTime.get("message");
+        double messageTime = meanTimeMicro.get("message");
         double messageOccurrence = maxOccurrence.get("message");
-        double timeCheckMail = setupTime.get("message");
+        double timeCheckMail = setupTimeMicro.get("message");
         double quality = (allocTime-timeCheckMail)/messageTime/messageOccurrence;
         if(quality > 1) return 1;
         if(quality < 0) return 0;
@@ -288,9 +281,9 @@ public class AnytimeCompiler {
     }
 
     private double beliefQuality(int allocTime){
-        double beliefTime = meanTime.get("belief");
+        double beliefTime = meanTimeMicro.get("belief");
         double beliefOccurrence = maxOccurrence.get("belief");
-        double timeClearPercepts = setupTime.get("belief");
+        double timeClearPercepts = setupTimeMicro.get("belief");
         double quality = (allocTime-timeClearPercepts)/beliefTime/beliefOccurrence;
         if(quality > 1) return 1;
         if(quality < 0) return 0;
@@ -298,10 +291,10 @@ public class AnytimeCompiler {
     }
 
     private void printAllocation(){
-        System.out.println("perception "+ allocationTimeMap.get("perception"));
-        System.out.println("message "+ allocationTimeMap.get("message"));
-        System.out.println("deliberation "+ allocationTimeMap.get("deliberation"));
-        System.out.println("action "+ allocationTimeMap.get("action"));
+        System.out.println("perception "+ allocationTimeMapNano.get("perception"));
+        System.out.println("message "+ allocationTimeMapNano.get("message"));
+        System.out.println("deliberation "+ allocationTimeMapNano.get("deliberation"));
+        System.out.println("action "+ allocationTimeMapNano.get("action"));
     }
 
 }

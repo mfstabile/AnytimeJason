@@ -1,9 +1,7 @@
 package jason.infra.anytimeStructures;
 
 import java.util.HashMap;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
-import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class ExecutionTimeManager {
@@ -17,23 +15,23 @@ public class ExecutionTimeManager {
     private long messageMinimumAllocation = 0;
     private long deliberateMinimumAllocation = 0;
     private long actMinimumAllocation = 0;
-    private int  maximumIterations=100;
+    private int  maximumIterations=500;
 
     private long senseCurrentAllocation = 0;
     private long messageCurrentAllocation = 0;
     private long deliberateCurrentAllocation = 0;
     private long actCurrentAllocation = 0;
 
-    private Lock senseLock = new ReentrantLock();
+    private ReentrantLock senseLock = new ReentrantLock();
     private Condition isSenseFinished = senseLock.newCondition();
 
-    private Lock messageLock = new ReentrantLock();
+    private ReentrantLock messageLock = new ReentrantLock();
     private Condition isMessageFinished = messageLock.newCondition();
 
-    private Lock deliberateLock = new ReentrantLock();
+    public ReentrantLock deliberateLock = new ReentrantLock();
     private Condition isDeliberateFinished = deliberateLock.newCondition();
 
-    private Lock actLock = new ReentrantLock();
+    private ReentrantLock actLock = new ReentrantLock();
     private Condition isActFinished = actLock.newCondition();
 
     public ExecutionTimeManager(HashMap<String, Long> allocationTime) {
@@ -48,16 +46,21 @@ public class ExecutionTimeManager {
         this.actCurrentAllocation = allocationTime.get("action");
     }
 
-    public boolean lock(Component component) throws InterruptedException {
+    public void lock(Component component) throws InterruptedException {
         switch (component) {
             case SENSE:
-                return senseLock.tryLock(1000, TimeUnit.NANOSECONDS);
+//                return senseLock.tryLock(1000, TimeUnit.NANOSECONDS);
+                senseLock.lock();
+                return;
             case MESSAGE:
-                return messageLock.tryLock(1000, TimeUnit.NANOSECONDS);
+                messageLock.lock();
+                return;
             case DELIBERATE:
-                return deliberateLock.tryLock(1000, TimeUnit.NANOSECONDS);
+                deliberateLock.lock();
+                return;
             case ACT:
-                return actLock.tryLock(1000, TimeUnit.NANOSECONDS);
+                actLock.lock();
+                return;
             default:
                 throw new EnumConstantNotPresentException(Component.class, "Component " + component + " does not exists.");
         }
@@ -81,16 +84,20 @@ public class ExecutionTimeManager {
     public void unlock(Component component) {
         switch (component) {
             case SENSE:
-                senseLock.unlock();
+                if(senseLock.isHeldByCurrentThread())
+                    senseLock.unlock();
                 break;
             case MESSAGE:
-                messageLock.unlock();
+                if(messageLock.isHeldByCurrentThread())
+                    messageLock.unlock();
                 break;
             case DELIBERATE:
-                deliberateLock.unlock();
+                if(deliberateLock.isHeldByCurrentThread())
+                    deliberateLock.unlock();
                 break;
             case ACT:
-                actLock.unlock();
+                if(actLock.isHeldByCurrentThread())
+                    actLock.unlock();
                 break;
             default:
                 throw new EnumConstantNotPresentException(Component.class, "Component " + component + " does not exists.");
@@ -143,7 +150,7 @@ public class ExecutionTimeManager {
     }
 
     public void deduceTime(Component component, long time) {
-        if (time <= 0) System.out.println("deducing 0");
+//        if (time <= 0) System.out.println("deducing 0");
         switch (component) {
             case SENSE:
                 senseCurrentAllocation -= time;

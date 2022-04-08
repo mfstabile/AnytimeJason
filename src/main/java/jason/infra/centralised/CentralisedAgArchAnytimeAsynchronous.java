@@ -135,7 +135,7 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
             System.out.println("Agent "+ agName +" is NOT profiling");
             ac = new AnytimeCompiler(ap);
             ac.calculateExecutionTimes(responseTimeMillis, perceptionMin, deliberateMin, perceptionMax, deliberateMax);
-            etm = new ExecutionTimeManager(ac.getAllocationTimeMap());
+            etm = new ExecutionTimeManager(ac.getAllocationTimeMapNano());
         }else{
             System.out.println("Agent "+ agName +" is profiling");
         }
@@ -237,50 +237,46 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
         ts.anytimeSense();
-        if(etm.lock(Component.SENSE)){
-            etm.getCondition(Component.SENSE).signalAll();
-            etm.unlock(Component.SENSE);
-        }
         long time = System.nanoTime() - begin;
+        etm.lock(Component.SENSE);
+        etm.getCondition(Component.SENSE).signalAll();
+        etm.unlock(Component.SENSE);
         return time;
     };
     Callable<Long> messageRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
         ts.anytimeMessage();
-        if(etm.lock(Component.MESSAGE)){
-            etm.getCondition(Component.MESSAGE).signalAll();
-            etm.unlock(Component.MESSAGE);
-        }
         long time = System.nanoTime() - begin;
+        etm.lock(Component.MESSAGE);
+        etm.getCondition(Component.MESSAGE).signalAll();
+        etm.unlock(Component.MESSAGE);
         return time;
     };
     Callable<Long> deliberateRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
-        do{
+//        do{
             ts.anytimeDeliberate();
-        }while (System.nanoTime() < begin+etm.getDeliberateMinimumAllocation());
+//        }while (System.nanoTime() < begin+etm.getDeliberateMinimumAllocation());
 
-        if(etm.lock(Component.DELIBERATE)){
-            etm.getCondition(Component.DELIBERATE).signalAll();
-            etm.unlock(Component.DELIBERATE);
-        }
         long time = System.nanoTime() - begin;
+        etm.lock(Component.DELIBERATE);
+        etm.getCondition(Component.DELIBERATE).signalAll();
+        etm.unlock(Component.DELIBERATE);
         return time;
     };
     Callable<Long> actRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
-        do{
+//        do{
             ts.anytimeAct();
-        }while (System.nanoTime() < begin+etm.getActMinimumAllocation());
+//        }while (System.nanoTime() < begin+etm.getActMinimumAllocation());
 
-        if(etm.lock(Component.ACT)){
-            etm.getCondition(Component.ACT).signalAll();
-            etm.unlock(Component.ACT);
-        }
         long time = System.nanoTime() - begin;
+        etm.lock(Component.ACT);
+        etm.getCondition(Component.ACT).signalAll();
+        etm.unlock(Component.ACT);
         return time;
     };
 
@@ -336,63 +332,90 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         }
     }
 
+    int senses=0;
+
     protected void reasoningCycle() {
-        getTS().anytimeProfiling = true;
+        getTS().anytimeProfiling = false;
         getTS().setResumeSenseExecution(true);
         getTS().setResumeMessageExecution(true);
         getTS().setResumeDeliberateExecution(true);
         getTS().setResumeActExecution(true);
 
         try {
+//            getTS().anytimeSense();
+//            getTS().anytimeDeliberate();
+//            getTS().anytimeAct();
             do {
-                if (etm.hasTime(Component.SENSE)) {
+//                System.out.println("started cycle");
+                if (etm.hasTime(Component.SENSE) && percepts!=null) {
+//            if (etm.hasTime(Component.SENSE)) {
                     etm.lock(Component.SENSE);
+//                    long bg = System.nanoTime();
                     Future<Long> futureSense = executor.submit(senseRunnable);
+//                    etm.getCondition(Component.SENSE).await();
                     if (etm.getCondition(Component.SENSE).await(etm.getSenseCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.SENSE, futureSense.get());
+                        etm.unlock(Component.SENSE);
                     } else {
+                        etm.unlock(Component.SENSE);
                         getTS().setResumeSenseExecution(false);
                         etm.endTime(Component.SENSE);
                         futureSense.get();
                     }
+                }else{
+                    etm.endTime(Component.SENSE);
                 }
+//                System.out.println("ended sense");
 
                 if (etm.hasTime(Component.MESSAGE)) {
                     etm.lock(Component.MESSAGE);
                     Future<Long> futureMessage = executor.submit(messageRunnable);
+//                    etm.getCondition(Component.MESSAGE).await();
                     if (etm.getCondition(Component.MESSAGE).await(etm.getMessageCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.MESSAGE, futureMessage.get());
+                        etm.unlock(Component.MESSAGE);
                     } else {
+                        etm.unlock(Component.MESSAGE);
                         getTS().setResumeDeliberateExecution(false);
                         etm.endTime(Component.MESSAGE);
                         futureMessage.get();
                     }
                 }
-
+//                System.out.println("ended message");
                 if (etm.hasTime(Component.DELIBERATE)) {
                     etm.lock(Component.DELIBERATE);
                     Future<Long> futureDeliberate = executor.submit(deliberateRunnable);
+//                    etm.getCondition(Component.DELIBERATE).await();
                     if (etm.getCondition(Component.DELIBERATE).await(etm.getDeliberateCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.DELIBERATE, futureDeliberate.get());
+                        etm.unlock(Component.DELIBERATE);
                     } else {
                         getTS().setResumeDeliberateExecution(false);
                         etm.endTime(Component.DELIBERATE);
+                        etm.unlock(Component.DELIBERATE);
+//                        System.out.println("is locking:"+etm.deliberateLock.isHeldByCurrentThread());
+//                        System.out.println("future waiting");
                         futureDeliberate.get();
                     }
                 }
-
+//                System.out.println("ended delib");
                 if (etm.hasTime(Component.ACT)) {
                     etm.lock(Component.ACT);
                     Future<Long> futureAct = executor.submit(actRunnable);
+//                    etm.getCondition(Component.ACT).await();
                     if (etm.getCondition(Component.ACT).await(etm.getActCurrentAllocation(), TimeUnit.NANOSECONDS)) {
                         etm.deduceTime(Component.ACT, futureAct.get());
+                        etm.unlock(Component.ACT);
                     } else {
                         getTS().setResumeActExecution(false);
                         etm.endTime(Component.ACT);
+                        etm.unlock(Component.ACT);
                         futureAct.get();
                     }
                 }
+//                System.out.println("ended act");
             } while (etm.doNewCycle());
+//                System.out.println("cycle ended");
 
 //            if(getTS().getC().getAPQ().size()>1){
 //                System.out.println("multiple actions");
@@ -400,16 +423,18 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
             DelayedAction da = getTS().getC().getAPQ().poll();
 
             if (da != null) {
+                System.out.println("cycles: "+senses);
+                senses=0;
                 ActionExec action = da.getAction();
-//                getTS().getC().addPendingAction(action);
-//                if(getAgName().equals("r1"))System.out.println(getAgName()+ " executing action "+action.getAction());
                 act(action);
             }else{
-                act(defaultAction);
+                senses++;
+//                act(defaultAction);
             }
 
             etm.resetTimes();
 
+//        } catch (InterruptedException e) {
         } catch (InterruptedException | ExecutionException e) {
             e.printStackTrace();
         }
@@ -420,11 +445,13 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         while (running) {
             if (ts.getSettings().isSync()) {
                 waitSyncSignal();
+                if(!infraEnv.getUserEnvironment().isUptodateAgs(agName)) {
+                    getPerceptions();
+                }
                 if(isProfiling)
                     profilingReasoningCycle();
                 else
                     reasoningCycle();
-//                reasoningCycle();
                 boolean isBreakPoint = false;
                 try {
                     isBreakPoint = ts.getC().getSelectedOption().getPlan().hasBreakpoint();
@@ -489,14 +516,23 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         wake();
     }
 
+    Collection<Literal> percepts = null;
     // Default perception assumes Complete and Accurate sensing.
     @Override
     public Collection<Literal> perceive() {
+        Collection<Literal> p = percepts;
+        percepts = null;
+        return p;
+    }
+
+    public void getPerceptions() {
         super.perceive();
-        if (infraEnv == null) return null;
-        Collection<Literal> percepts = infraEnv.getUserEnvironment().getPercepts(getAgName());
+        if (infraEnv == null) return;
+        long bg = System.nanoTime();
+        percepts = infraEnv.getUserEnvironment().getPercepts(getAgName());
+
         if (logger.isLoggable(Level.FINE) && percepts != null) logger.fine("percepts: " + percepts);
-        return percepts;
+        return;
     }
 
     // this is used by the .send internal action in stdlib
