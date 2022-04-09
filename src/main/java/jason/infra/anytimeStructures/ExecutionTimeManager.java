@@ -15,7 +15,7 @@ public class ExecutionTimeManager {
     private long messageMinimumAllocation = 0;
     private long deliberateMinimumAllocation = 0;
     private long actMinimumAllocation = 0;
-    private int  maximumIterations=500;
+    private int  maximumIterations=2000;
 
     private long senseCurrentAllocation = 0;
     private long messageCurrentAllocation = 0;
@@ -206,8 +206,6 @@ public class ExecutionTimeManager {
                 throw new EnumConstantNotPresentException(Component.class, "Component " + component + " does not exists.");
         }
     }
-
-    private int i = 100;
 
     public boolean doNewCycle(){
         return hasTime(Component.SENSE) || hasTime(Component.MESSAGE) || hasTime(Component.DELIBERATE) || hasTime(Component.ACT);

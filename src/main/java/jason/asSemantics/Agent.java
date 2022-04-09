@@ -727,6 +727,14 @@ public class Agent implements Serializable {
     }
 
     public Intention selectIntention(Queue<Intention> intentions) {
+        if(intentions.size()>1){
+            System.out.println("THERE ARE MULTIPLE INTENTIONS");
+            Iterator<Intention> iterator = intentions.iterator();
+            while(iterator.hasNext()){
+                System.out.println(iterator.next().toString());
+            }
+        }
+
         // make sure the selected Intention is removed from 'intentions'
         // and make sure no intention will "starve"!!!
         return intentions.poll();
@@ -911,7 +919,7 @@ public class Agent implements Serializable {
             }
         }
 
-        System.out.println("ADDED perceptions" + adds);
+//        System.out.println("ADDED perceptions" + adds);
         return adds + dels;
     }
 

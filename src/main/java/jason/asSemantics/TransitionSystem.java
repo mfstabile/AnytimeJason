@@ -85,6 +85,10 @@ public class TransitionSystem implements Serializable {
     public AnytimeProfiler anytimeProfiler = null;
     private int actionsUntilExternal = 0;
     private int eventsUntilExternal = 0;
+    private boolean isPerceiveIdle = false;
+    private boolean isMessageIdle = false;
+    public boolean isDeliberateIdle = false;
+    public boolean isActIdle = false;
 
     public TransitionSystem(Agent a, Circumstance c, Settings s, AgArch ar) {
         ag     = a;
@@ -293,6 +297,7 @@ public class TransitionSystem implements Serializable {
     private void applyProcMsg() throws JasonException {
         stepSense = State.SelEv;
         if (C.hasMsg()) {
+            isMessageIdle=false;
             Message m = ag.selectMessage(C.getMailBox());
             if (m == null) return;
 
@@ -396,6 +401,8 @@ public class TransitionSystem implements Serializable {
                     logger.fine("Ignoring message "+m+" because it is received after the timeout.");
                 }
             }
+        }else{
+            isMessageIdle=true;
         }
     }
 
@@ -426,6 +433,7 @@ public class TransitionSystem implements Serializable {
 
         // Rule for atomic, if there is an atomic intention, do not select event
         if (C.hasAtomicIntention()) {
+            isDeliberateIdle=false;
             stepDeliberate = State.ProcAct; // need to go to ProcAct to see if an atomic intention received a feedback action
             return;
         }
@@ -433,12 +441,14 @@ public class TransitionSystem implements Serializable {
         // Rule for atomic, events from atomic intention have priority
         C.SE = C.removeAtomicEvent();
         if (C.SE != null) {
+            isDeliberateIdle=false;
             eventsUntilExternal++;
             stepDeliberate = State.RelPl;
             return;
         }
 
         if (C.hasEvent()) {
+            isDeliberateIdle=false;
             eventsUntilExternal++;
             // Rule SelEv1
             C.SE = ag.selectEvent(C.getEvents());
@@ -455,6 +465,7 @@ public class TransitionSystem implements Serializable {
         // Rule SelEv2
         // directly to ProcAct if no event to handle
         stepDeliberate = State.ProcAct;
+        isDeliberateIdle=true;
     }
 
     private void applyRelPl() throws JasonException {
@@ -716,12 +727,14 @@ public class TransitionSystem implements Serializable {
         // Rule for Atomic Intentions
         C.SI = C.removeAtomicIntention();
         if (C.SI != null) {
+            isActIdle=false;
             return;
         }
 
         // Rule SelInt1
         if (!C.isAtomicIntentionSuspended() && C.hasRunningIntention()) { // the isAtomicIntentionSuspended is necessary because the atomic intention may be suspended (the above removeAtomicInt returns null in that case)
             // but no other intention could be selected
+            isActIdle=false;
             C.SI = ag.selectIntention(C.getRunningIntentions());
             if (logger.isLoggable(Level.FINE)) logger.fine("Selected intention "+C.SI);
             if (C.SI != null) { // the selectIntention function returned null
@@ -729,7 +742,7 @@ public class TransitionSystem implements Serializable {
                 return;
             }
         }
-
+        isActIdle=true;
         stepAct = State.StartRC;
     }
 
@@ -809,16 +822,17 @@ public class TransitionSystem implements Serializable {
                 ActionExec ae = new ActionExec(body, curInt, iterAct);
                 C.APQ.add(new DelayedAction(ae, curInt));
                 C.addPendingAction(ae);
+//                System.out.println("adding pa for:" + curInt.getId());
                 if (anytimeProfiling){
                     anytimeProfiler.addOccurrence("events",eventsUntilExternal);
                     anytimeProfiler.addOccurrence("action",actionsUntilExternal);
                 }
-                actionsUntilExternal = 0;
                 eventsUntilExternal = 0;
             }else {
 //                LOG.info("WRONG_-_-_Executing action " + h + "<->" + body );
                 C.A = new ActionExec(body, curInt);
             }
+            actionsUntilExternal = 0;
             break;
 
         case internalAction:
@@ -1605,9 +1619,9 @@ public class TransitionSystem implements Serializable {
         try {
 //            do {
                 synchronized (C.syncApPlanSense) {
-//                    ag.anytimeBUF(getAgArch().perceive());
                     ag.anytimeBUF(getAgArch().perceive());
                 }
+                isPerceiveIdle=true;
 //                resumeSenseExecution = false;
 //            }while ((resumeSense()) && getAgArch().isRunning());
 
@@ -1751,6 +1765,19 @@ public class TransitionSystem implements Serializable {
             return false;
         }
         return resumeActExecution;
+    }
+
+    public boolean isAgentIdle(){
+        return isPerceiveIdle && isMessageIdle && isDeliberateIdle && isActIdle;
+    }
+
+    public void resetAgentIdleness(){
+//        System.out.println(isPerceiveIdle +""+ isMessageIdle +""+ isDeliberateIdle +""+ isActIdle);
+
+        isPerceiveIdle=false;
+        isMessageIdle=false;
+        isDeliberateIdle=false;
+        isActIdle=false;
     }
 
     // Auxiliary functions
