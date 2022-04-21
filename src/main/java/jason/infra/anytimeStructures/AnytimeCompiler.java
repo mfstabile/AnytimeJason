@@ -196,15 +196,15 @@ public class AnytimeCompiler {
 
 
         allocationTimeMapNano = new HashMap<>();
-//        allocationTimeMapNano.put("perception",Long.valueOf(perceptionAllocation.getFirst())*1000);
-//        allocationTimeMapNano.put("message",Long.valueOf(perceptionAllocation.getSecond())*1000);
-//        allocationTimeMapNano.put("deliberation",Long.valueOf(bestD)*1000);
-//        allocationTimeMapNano.put("action",Long.valueOf(bestA)*1000);
+        allocationTimeMapNano.put("perception",Long.valueOf(perceptionAllocation.getFirst())*1000);
+        allocationTimeMapNano.put("message",Long.valueOf(perceptionAllocation.getSecond())*1000);
+        allocationTimeMapNano.put("deliberation",Long.valueOf(bestD)*1000);
+        allocationTimeMapNano.put("action",Long.valueOf(bestA)*1000);
 
-        allocationTimeMapNano.put("perception",5000000L);
-        allocationTimeMapNano.put("message",1000L);
-        allocationTimeMapNano.put("deliberation",5000000L);
-        allocationTimeMapNano.put("action",5000000L);
+//        allocationTimeMapNano.put("perception",5000000L);
+//        allocationTimeMapNano.put("message",1000L);
+//        allocationTimeMapNano.put("deliberation",5000000L);
+//        allocationTimeMapNano.put("action",5000000L);
 
         printAllocation();
     }

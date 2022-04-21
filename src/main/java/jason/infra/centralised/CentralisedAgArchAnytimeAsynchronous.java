@@ -347,6 +347,7 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
 //            getTS().anytimeAct();
             int loops = 0;
             long startTime = System.nanoTime();
+//            System.out.println("Starting reasoning at:"+System.currentTimeMillis());
             do {
                 loops++;
 //                System.out.println("started cycle");
@@ -420,6 +421,7 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
             } while (etm.doNewCycle() && (System.nanoTime()-startTime < responseTimeMillis*1000000L));
 //            System.out.println("idle:"+getTS().isAgentIdle());
 //                System.out.println("cycle ended");
+//            System.out.println("Ending reasoning at:"+System.currentTimeMillis());
             getTS().resetAgentIdleness();
 //            if(getTS().getC().getAPQ().size()>1){
 //                System.out.println("multiple actions");
@@ -455,9 +457,14 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
             if (ts.getSettings().isSync()) {
                 waitSyncSignal();
                 long beg = System.nanoTime();
-                if(!infraEnv.getUserEnvironment().isUptodateAgs(agName)) {
-                    getPerceptions();
+                while(infraEnv.getUserEnvironment().isUptodateAgs(agName)) {
+                    try {
+                        Thread.sleep(0,100);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
                 }
+                getPerceptions();
                 if(isProfiling)
                     profilingReasoningCycle();
                 else {
@@ -465,7 +472,7 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                     reasoningCycle();
                     long total = System.nanoTime()-beg;
                     long totalRC = System.nanoTime()-begRC;
-                    System.out.println("reasoning time:"+total/1000000 + " cycle:"+totalRC/1000000);
+//                    System.out.println("reasoning time:"+total/1000000 + " cycle:"+totalRC/1000000);
                 }
                 boolean isBreakPoint = false;
                 try {
