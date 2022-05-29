@@ -727,13 +727,13 @@ public class Agent implements Serializable {
     }
 
     public Intention selectIntention(Queue<Intention> intentions) {
-        if(intentions.size()>1){
-            System.out.println("THERE ARE MULTIPLE INTENTIONS");
-            Iterator<Intention> iterator = intentions.iterator();
-            while(iterator.hasNext()){
-                System.out.println(iterator.next().toString());
-            }
-        }
+//        if(intentions.size()>1){
+//            System.out.println("THERE ARE MULTIPLE INTENTIONS");
+//            Iterator<Intention> iterator = intentions.iterator();
+//            while(iterator.hasNext()){
+//                System.out.println(iterator.next().toString());
+//            }
+//        }
 
         // make sure the selected Intention is removed from 'intentions'
         // and make sure no intention will "starve"!!!
@@ -878,6 +878,7 @@ public class Agent implements Serializable {
         // stat
         int adds = 0;
         int dels = 0;
+        int perceptNumber = percepts.size();
 
         Set<Literal> oldBBPercepts = new HashSet<Literal>(((DefaultBeliefBase)getBB()).getPerceptsSet());
         ((DefaultBeliefBase)getBB()).clearPerceptsSet();
@@ -919,7 +920,7 @@ public class Agent implements Serializable {
             }
         }
 
-//        System.out.println("ADDED perceptions" + adds);
+//        System.out.println("ADDED perceptions: " + adds +" of "+perceptNumber);
         return adds + dels;
     }
 

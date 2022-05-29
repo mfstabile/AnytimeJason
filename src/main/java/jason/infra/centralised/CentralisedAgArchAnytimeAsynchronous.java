@@ -256,10 +256,10 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
     Callable<Long> deliberateRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
-        do{
+//        do{
             ts.anytimeDeliberate();
 //        }while (System.nanoTime() < begin+etm.getDeliberateMinimumAllocation());
-        }while(!ts.isDeliberateIdle);
+//        }while(!ts.isDeliberateIdle);
         etm.lock(Component.DELIBERATE);
         etm.getCondition(Component.DELIBERATE).signalAll();
         etm.unlock(Component.DELIBERATE);
@@ -269,10 +269,10 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
     Callable<Long> actRunnable = () -> {
         long begin = System.nanoTime();
         TransitionSystem ts = getTS();
-        do{
+//        do{
             ts.anytimeAct();
 //        }while (System.nanoTime() < begin+etm.getActMinimumAllocation());
-        }while(!ts.isActIdle);
+//        }while(!ts.isActIdle);
         etm.lock(Component.ACT);
         etm.getCondition(Component.ACT).signalAll();
         etm.unlock(Component.ACT);
@@ -431,13 +431,13 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
 //                }
 //            }
             DelayedAction da = getTS().getC().getAPQ().poll();
-
+//            System.out.println("loops: "+loops);
             if (da != null) {
-//                System.out.println("loops: "+loops);
                 senses=0;
                 ActionExec action = da.getAction();
-//                System.out.println("executing action: "+action.getIntention().getId());
+//                System.out.println("executing default action: "+action.getIntention().getId());
                 act(action);
+                System.out.println("executed act");
             }else{
                 senses++;
                 act(defaultAction);
@@ -457,21 +457,23 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
             if (ts.getSettings().isSync()) {
                 waitSyncSignal();
                 long beg = System.nanoTime();
-                while(infraEnv.getUserEnvironment().isUptodateAgs(agName)) {
-                    try {
-                        Thread.sleep(0,100);
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                    }
-                }
-                getPerceptions();
-                if(isProfiling)
+                if(isProfiling) {
+                    getPerceptions();
                     profilingReasoningCycle();
+                }
                 else {
-                    long begRC = System.nanoTime();
+                    while(!getPerceptions()) {
+//                while(infraEnv.getUserEnvironment().isUptodateAgs(agName)) {
+                        try {
+                            Thread.sleep(0, 100);
+                        } catch (InterruptedException e) {
+                            e.printStackTrace();
+                        }
+                    }
+//                    long begRC = System.nanoTime();
                     reasoningCycle();
-                    long total = System.nanoTime()-beg;
-                    long totalRC = System.nanoTime()-begRC;
+//                    long total = System.nanoTime()-beg;
+//                    long totalRC = System.nanoTime()-begRC;
 //                    System.out.println("reasoning time:"+total/1000000 + " cycle:"+totalRC/1000000);
                 }
                 boolean isBreakPoint = false;
@@ -483,6 +485,14 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                 }
                 informCycleFinished(isBreakPoint, getCycleNumber());
             } else {
+//                while(!getPerceptions()){
+//                    try {
+//                        Thread.sleep(0,100);
+//                    } catch (InterruptedException e) {
+//                        e.printStackTrace();
+//                    }
+//                }
+//                System.out.println("got percepts once");
                 getFirstAgArch().incCycleNumber(); // should not increment in case of sync execution
                 if(isProfiling)
                     profilingReasoningCycle();
@@ -547,17 +557,18 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
         return p;
     }
 
-    public void getPerceptions() {
+    public boolean getPerceptions() {
         super.perceive();
-        if (infraEnv == null) return;
-        long bg = System.nanoTime();
+        if (infraEnv == null) return false;
+//        long bg = System.nanoTime();
         percepts = infraEnv.getUserEnvironment().getPercepts(getAgName());
         if(percepts!=null){
             getTS().resetAgentIdleness();
+            return true;
         }
 
         if (logger.isLoggable(Level.FINE) && percepts != null) logger.fine("percepts: " + percepts);
-        return;
+        return false;
     }
 
     // this is used by the .send internal action in stdlib

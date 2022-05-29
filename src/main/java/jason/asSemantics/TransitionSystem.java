@@ -822,6 +822,7 @@ public class TransitionSystem implements Serializable {
                 ActionExec ae = new ActionExec(body, curInt, iterAct);
                 C.APQ.add(new DelayedAction(ae, curInt));
                 C.addPendingAction(ae);
+                System.out.println("added PA and delayed");
 //                System.out.println("adding pa for:" + curInt.getId());
                 if (anytimeProfiling){
                     anytimeProfiler.addOccurrence("events",eventsUntilExternal);
@@ -1674,8 +1675,8 @@ public class TransitionSystem implements Serializable {
     }
 
     public boolean resumeSense(){
-//        return true;
-        return resumeSenseExecution;
+        return true;
+//        return resumeSenseExecution;
     }
     public boolean resumeMessage(){
         if (stepSense == State.SelEv){

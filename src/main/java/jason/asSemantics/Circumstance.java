@@ -573,7 +573,9 @@ public class Circumstance implements Serializable {
     */
 
     public void addFeedbackAction(ActionExec act) {
+        System.out.println("adding feedback");
         if (act.getIntention() != null) {
+            System.out.println("feedback added");
             //synchronized (FA) {
                 FA.offer(act);
                 /*if (act.getIntention().isAtomic()) {

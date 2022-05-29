@@ -112,8 +112,10 @@ public class AnytimeCompiler {
 
     public void calculateExecutionTimes(int responseTimeMillis, double perceptionLimit, double deliberateLimit, double perceptionLimiMax, double deliberateLimitMax) {
         int responseTimeMicro = (responseTimeMillis*1000);
-        System.out.println("maxAllocationMicro: "+maxAllocationMicro);
+//        System.out.println("maxAllocationMicro: "+maxAllocationMicro);
         if(responseTimeMicro > maxAllocationMicro){
+            System.out.println("Using max allocation time:"+maxAllocationMicro);
+
             int remaining = responseTimeMicro-(int) maxAllocationMicro;
 
             double perceptsTime = maxOccurrence.get("belief")* meanTimeMicro.get("belief") + setupTimeMicro.get("belief");
@@ -126,10 +128,17 @@ public class AnytimeCompiler {
             double deliberateProportion = deliberateTime/ maxAllocationMicro;
             double actProportion = actTime/ maxAllocationMicro;
 
-            double perceptsAllocation = perceptsTime + (remaining*perceptsProportion);
-            double messagesAllocation = messagesTime + (remaining*messagesProportion);
-            double deliberateAllocation = deliberateTime + (remaining*deliberateProportion);
-            double actAllocation = actTime + (remaining*actProportion);
+            double remainingDivided = remaining / 10;
+
+            double perceptsAllocation = perceptsTime;// + (remainingDivided*2);
+            double messagesAllocation = messagesTime + (remainingDivided*1);
+            double deliberateAllocation = deliberateTime + (remainingDivided*6);
+            double actAllocation = actTime + (remainingDivided*3);
+
+//            double perceptsAllocation = perceptsTime + (remaining*perceptsProportion);
+//            double messagesAllocation = messagesTime + (remaining*messagesProportion);
+//            double deliberateAllocation = deliberateTime + (remaining*deliberateProportion);
+//            double actAllocation = actTime + (remaining*actProportion);
 
             allocationTimeMapNano = new HashMap<>();
             allocationTimeMapNano.put("perception",(long)(perceptsAllocation)*1000);

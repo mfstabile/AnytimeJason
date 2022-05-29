@@ -1,8 +1,5 @@
 package jason.infra.centralised;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import jason.JasonException;
 import jason.asSemantics.ActionExec;
 import jason.asSyntax.Structure;
@@ -10,6 +7,9 @@ import jason.environment.Environment;
 import jason.environment.EnvironmentInfraTier;
 import jason.mas2j.ClassParameters;
 import jason.runtime.RuntimeServices;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 /**
