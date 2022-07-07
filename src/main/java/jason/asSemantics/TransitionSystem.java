@@ -85,10 +85,6 @@ public class TransitionSystem implements Serializable {
     public AnytimeProfiler anytimeProfiler = null;
     private int actionsUntilExternal = 0;
     private int eventsUntilExternal = 0;
-    private boolean isPerceiveIdle = false;
-    private boolean isMessageIdle = false;
-    public boolean isDeliberateIdle = false;
-    public boolean isActIdle = false;
 
     public TransitionSystem(Agent a, Circumstance c, Settings s, AgArch ar) {
         ag     = a;
@@ -244,7 +240,6 @@ public class TransitionSystem implements Serializable {
             break;
         }
     }
-
     private void applySemanticRuleAct() throws JasonException {
         switch (stepAct) {
         case ProcAct:
@@ -297,7 +292,6 @@ public class TransitionSystem implements Serializable {
     private void applyProcMsg() throws JasonException {
         stepSense = State.SelEv;
         if (C.hasMsg()) {
-            isMessageIdle=false;
             Message m = ag.selectMessage(C.getMailBox());
             if (m == null) return;
 
@@ -402,7 +396,6 @@ public class TransitionSystem implements Serializable {
                 }
             }
         }else{
-            isMessageIdle=true;
         }
     }
 
@@ -422,6 +415,7 @@ public class TransitionSystem implements Serializable {
 
         // run tasks allocated to be performed in the begin of the cycle
         Runnable r = taskForBeginOfCycle.poll();
+
         while (r != null) {
             r.run(); //It is processed only things related to operations on goals/intentions resumed/suspended/finished It can be placed in the deliberate stage, but the problem is the sleep when the synchronous execution is adopted
             r = taskForBeginOfCycle.poll();
@@ -433,7 +427,6 @@ public class TransitionSystem implements Serializable {
 
         // Rule for atomic, if there is an atomic intention, do not select event
         if (C.hasAtomicIntention()) {
-            isDeliberateIdle=false;
             stepDeliberate = State.ProcAct; // need to go to ProcAct to see if an atomic intention received a feedback action
             return;
         }
@@ -441,14 +434,12 @@ public class TransitionSystem implements Serializable {
         // Rule for atomic, events from atomic intention have priority
         C.SE = C.removeAtomicEvent();
         if (C.SE != null) {
-            isDeliberateIdle=false;
             eventsUntilExternal++;
             stepDeliberate = State.RelPl;
             return;
         }
 
         if (C.hasEvent()) {
-            isDeliberateIdle=false;
             eventsUntilExternal++;
             // Rule SelEv1
             C.SE = ag.selectEvent(C.getEvents());
@@ -465,7 +456,6 @@ public class TransitionSystem implements Serializable {
         // Rule SelEv2
         // directly to ProcAct if no event to handle
         stepDeliberate = State.ProcAct;
-        isDeliberateIdle=true;
     }
 
     private void applyRelPl() throws JasonException {
@@ -686,9 +676,8 @@ public class TransitionSystem implements Serializable {
                 a = ag.selectAction(C.getFeedbackActions());
             }
             if (a != null) {
-//                logger.severe(" a is not null");
+//                  logger.severe(" a is not null");
                 final Intention curInt = a.getIntention();
-
                 // remove the intention from PA (PA has all pending action, including those in FA;
                 // but, if the intention is not in PA, it means that the intention was dropped
                 // and should not return to I)
@@ -727,22 +716,21 @@ public class TransitionSystem implements Serializable {
         // Rule for Atomic Intentions
         C.SI = C.removeAtomicIntention();
         if (C.SI != null) {
-            isActIdle=false;
             return;
         }
 
         // Rule SelInt1
         if (!C.isAtomicIntentionSuspended() && C.hasRunningIntention()) { // the isAtomicIntentionSuspended is necessary because the atomic intention may be suspended (the above removeAtomicInt returns null in that case)
             // but no other intention could be selected
-            isActIdle=false;
+
             C.SI = ag.selectIntention(C.getRunningIntentions());
+
             if (logger.isLoggable(Level.FINE)) logger.fine("Selected intention "+C.SI);
             if (C.SI != null) { // the selectIntention function returned null
 //                logger.severe("Selected intention " + C.SI.toString());
                 return;
             }
         }
-        isActIdle=true;
         stepAct = State.StartRC;
     }
 
@@ -761,7 +749,6 @@ public class TransitionSystem implements Serializable {
         // on the top of the selected intention
 
         IntendedMeans im = curInt.peek();
-
         if (im.isFinished()) {
             // for empty plans! may need unif, etc
             removeActionReQueue(curInt);
@@ -809,7 +796,7 @@ public class TransitionSystem implements Serializable {
         if (bTerm instanceof Literal)
             body = (Literal)bTerm;
 
-//        if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" "+body);
+          if(agArch.getAgName().equals("r1"))System.out.println(agArch.getAgName()+" "+body);
         switch (h.getBodyType()) {
 
         case none:
@@ -822,7 +809,6 @@ public class TransitionSystem implements Serializable {
                 ActionExec ae = new ActionExec(body, curInt, iterAct);
                 C.APQ.add(new DelayedAction(ae, curInt));
                 C.addPendingAction(ae);
-                System.out.println("added PA and delayed");
 //                System.out.println("adding pa for:" + curInt.getId());
                 if (anytimeProfiling){
                     anytimeProfiler.addOccurrence("events",eventsUntilExternal);
@@ -858,8 +844,10 @@ public class TransitionSystem implements Serializable {
                     }
                 }
 
-                if (ok && !ia.suspendIntention())
+                if (ok && !ia.suspendIntention()){
                     removeActionReQueue(curInt);
+                }
+
             } catch (NoValueException e) {
                 // add not ground vars in the message
                 String msg = e.getMessage() + " Ungrounded variables = [";
@@ -1096,7 +1084,6 @@ public class TransitionSystem implements Serializable {
                 // nothing to do
                 return;
             }
-
             // remove the finished IM from the top of the intention
             IntendedMeans topIM = i.pop();
             Trigger topTrigger = topIM.getTrigger();
@@ -1622,7 +1609,6 @@ public class TransitionSystem implements Serializable {
                 synchronized (C.syncApPlanSense) {
                     ag.anytimeBUF(getAgArch().perceive());
                 }
-                isPerceiveIdle=true;
 //                resumeSenseExecution = false;
 //            }while ((resumeSense()) && getAgArch().isRunning());
 
@@ -1766,19 +1752,6 @@ public class TransitionSystem implements Serializable {
             return false;
         }
         return resumeActExecution;
-    }
-
-    public boolean isAgentIdle(){
-        return isPerceiveIdle && isMessageIdle && isDeliberateIdle && isActIdle;
-    }
-
-    public void resetAgentIdleness(){
-//        System.out.println(isPerceiveIdle +""+ isMessageIdle +""+ isDeliberateIdle +""+ isActIdle);
-
-        isPerceiveIdle=false;
-        isMessageIdle=false;
-        isDeliberateIdle=false;
-        isActIdle=false;
     }
 
     // Auxiliary functions

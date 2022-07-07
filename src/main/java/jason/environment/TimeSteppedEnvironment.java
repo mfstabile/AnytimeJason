@@ -1,21 +1,15 @@
 package jason.environment;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
+import jason.asSyntax.Literal;
+import jason.asSyntax.Structure;
+
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import jason.asSyntax.Literal;
-import jason.asSyntax.Structure;
 
 
 /**
@@ -54,7 +48,7 @@ public class TimeSteppedEnvironment extends Environment {
     private OverActionsPolicy overActPol = OverActionsPolicy.failSecond;
 
     public TimeSteppedEnvironment() {
-        super(2);
+        super(4);
     }
 
     /**

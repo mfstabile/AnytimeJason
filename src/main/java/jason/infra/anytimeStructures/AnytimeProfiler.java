@@ -15,6 +15,8 @@ public class AnytimeProfiler implements Serializable {
     private HashMap<String, ArrayList<Long>> timeMap = new HashMap<String, ArrayList<Long>>(20);
     private HashMap<String, ArrayList<Integer>> occurrenceMap = new HashMap<String, ArrayList<Integer>>(20);
 
+    private AnytimeProfiler staticAP = null;
+
 //    private HashMap<String,ComponentAllocation> allocationMap = null;
 //    private HashMap<String,Long> allocationTimeMap = null;
 
@@ -123,6 +125,7 @@ public class AnytimeProfiler implements Serializable {
     }
 
     public boolean isLoaded(){
+        System.out.println(this.hashCode());
         return loaded;
     }
 

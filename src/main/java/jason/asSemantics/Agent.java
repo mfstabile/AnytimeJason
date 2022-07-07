@@ -886,6 +886,9 @@ public class Agent implements Serializable {
 
         while (pfc.hasNext() && ts.resumeSense()) {
             Literal l = pfc.getPerception();
+//            if (l.getFunctor().contains("step")){
+//                System.out.println("Updating info on step "+l.getTerm(0)+" "+l.getTerm(1));
+//            }
 
             Literal lp = l.copy().forceFullLiteralImpl();
             lp.addAnnot(BeliefBase.TPercept);

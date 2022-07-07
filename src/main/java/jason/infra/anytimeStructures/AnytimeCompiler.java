@@ -11,30 +11,33 @@ import java.util.stream.Collectors;
 public class AnytimeCompiler {
 
     private AnytimeProfiler ap = null;
-    private HashMap<String, EmpiricalDistribution> distributionMap = new HashMap<>();
+    private HashMap<String, EmpiricalDistribution> distributionMap = null;
     private PolynomialSplineFunction psfActionOccurrence = null;
     private HashMap<String,Double> meanTimeMicro = new HashMap<>();
     private HashMap<String,Double> maxOccurrence = new HashMap<>();
     private HashMap<String,Double> setupTimeMicro = new HashMap<>();
-    public HashMap<String,Long> allocationTimeMapNano = new HashMap<>();
+    public HashMap<String,Long> allocationTimeMapNano = null;
     private double maxAllocationMicro;
 
     public AnytimeCompiler(AnytimeProfiler ap){
         //Creating Empirical Distributions for the profiled data
         this.ap = ap;
-        for(Map.Entry<String, ArrayList<Long>> entry : ap.getTimeMap().entrySet()) {
-            String key = entry.getKey();
-            ArrayList<Long> value = entry.getValue();
-            EmpiricalDistribution ep = new EmpiricalDistribution(value.size());
-            ep.load(value.stream().mapToDouble(d->d).toArray());
-            distributionMap.put("time"+key,ep);
-        }
-        for(Map.Entry<String, ArrayList<Integer>> entry : ap.getOccurrenceMap().entrySet()) {
-            String key = entry.getKey();
-            ArrayList<Integer> value = entry.getValue();
-            EmpiricalDistribution ep = new EmpiricalDistribution(value.size());
-            ep.load(value.stream().mapToDouble(d->d).toArray());
-            distributionMap.put("occurrence"+key,ep);
+        if (distributionMap==null) {
+            distributionMap = new HashMap<>();
+            for (Map.Entry<String, ArrayList<Long>> entry : ap.getTimeMap().entrySet()) {
+                String key = entry.getKey();
+                ArrayList<Long> value = entry.getValue();
+                EmpiricalDistribution ep = new EmpiricalDistribution(value.size());
+                ep.load(value.stream().mapToDouble(d -> d).toArray());
+                distributionMap.put("time" + key, ep);
+            }
+            for (Map.Entry<String, ArrayList<Integer>> entry : ap.getOccurrenceMap().entrySet()) {
+                String key = entry.getKey();
+                ArrayList<Integer> value = entry.getValue();
+                EmpiricalDistribution ep = new EmpiricalDistribution(value.size());
+                ep.load(value.stream().mapToDouble(d -> d).toArray());
+                distributionMap.put("occurrence" + key, ep);
+            }
         }
 
         //Creating the Linear Interpolator used for the act quality function
@@ -111,6 +114,13 @@ public class AnytimeCompiler {
     }
 
     public void calculateExecutionTimes(int responseTimeMillis, double perceptionLimit, double deliberateLimit, double perceptionLimiMax, double deliberateLimitMax) {
+        System.out.println("calculateExecutionTimes");
+        if(allocationTimeMapNano!=null){
+            System.out.println("using stored times");
+            printAllocation();
+            return;
+        }
+        System.out.println("calculating time");
         int responseTimeMicro = (responseTimeMillis*1000);
 //        System.out.println("maxAllocationMicro: "+maxAllocationMicro);
         if(responseTimeMicro > maxAllocationMicro){

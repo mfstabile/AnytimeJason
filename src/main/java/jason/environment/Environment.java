@@ -336,9 +336,7 @@ public class Environment {
             public void run() {
                 try {
                     boolean success = executeAction(agName, action);
-                    System.out.println("execute action");
                     environmentInfraTier.actionExecuted(agName, action, success, infraData); // send the result of the execution to the agent
-                    System.out.println("actionExecuted");
                 } catch (Exception ie) {
                     if (!(ie instanceof InterruptedException)) {
                         logger.log(Level.WARNING, "act error!",ie);
