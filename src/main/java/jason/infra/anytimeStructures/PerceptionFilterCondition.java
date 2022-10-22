@@ -78,6 +78,8 @@ public class PerceptionFilterCondition {
                     return term.equals(parameterS);
                 case NE:
                     return !term.equals(parameterS);
+                case BG:
+                    return term.startsWith(parameterS);
                 default:
                     System.out.println("wrong comparator, returning false");
             }

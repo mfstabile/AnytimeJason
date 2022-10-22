@@ -46,6 +46,9 @@ public class create extends DefaultInternalAction {
                 case "ne":
                     fo = FilterOperator.NE;
                     break;
+                case "bg":
+                    fo = FilterOperator.BG;
+                    break;
                 case "gt":
                     fo = FilterOperator.GT;
                     break;

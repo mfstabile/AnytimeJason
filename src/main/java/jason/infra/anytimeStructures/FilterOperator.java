@@ -6,5 +6,6 @@ public enum FilterOperator {
     GE,
     LT,
     LE,
-    NE
+    NE,
+    BG
 }

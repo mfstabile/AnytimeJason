@@ -1661,8 +1661,8 @@ public class TransitionSystem implements Serializable {
     }
 
     public boolean resumeSense(){
-        return true;
-//        return resumeSenseExecution;
+//        return true;
+        return resumeSenseExecution;
     }
     public boolean resumeMessage(){
         if (stepSense == State.SelEv){

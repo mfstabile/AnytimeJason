@@ -140,10 +140,10 @@ public class AnytimeCompiler {
 
             double remainingDivided = remaining / 10;
 
-            double perceptsAllocation = perceptsTime;// + (remainingDivided*2);
+            double perceptsAllocation = perceptsTime + (remainingDivided*2);
             double messagesAllocation = messagesTime + (remainingDivided*1);
-            double deliberateAllocation = deliberateTime + (remainingDivided*6);
-            double actAllocation = actTime + (remainingDivided*3);
+            double deliberateAllocation = deliberateTime + (remainingDivided*4.5);
+            double actAllocation = actTime + (remainingDivided*2);
 
 //            double perceptsAllocation = perceptsTime + (remaining*perceptsProportion);
 //            double messagesAllocation = messagesTime + (remaining*messagesProportion);

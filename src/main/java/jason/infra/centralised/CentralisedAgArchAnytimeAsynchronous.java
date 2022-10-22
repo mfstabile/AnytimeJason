@@ -362,11 +362,11 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                         futureSense.get();
                     }
                 }
-//                else{
-//                    etm.endTime(Component.SENSE);
-//                }
+                else{
+                    etm.endTime(Component.SENSE);
+                }
 
-//                if (etm.hasTime(Component.MESSAGE)) {
+                if (etm.hasTime(Component.MESSAGE)) {
                     etm.lock(Component.MESSAGE);
                     Future<Long> futureMessage = executor.submit(messageRunnable);
                     if (etm.getCondition(Component.MESSAGE).await(etm.getMessageCurrentAllocation(), TimeUnit.NANOSECONDS)) {
@@ -374,11 +374,11 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                         etm.unlock(Component.MESSAGE);
                     } else {
                         etm.unlock(Component.MESSAGE);
-//                        getTS().setResumeDeliberateExecution(false);
+                        getTS().setResumeDeliberateExecution(false);
                         etm.endTime(Component.MESSAGE);
                         futureMessage.get();
                     }
-//                }
+                }
 
                 if (etm.hasTime(Component.DELIBERATE)) {
                     etm.lock(Component.DELIBERATE);
