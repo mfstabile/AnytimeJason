@@ -58,7 +58,7 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
     ActionExec lastActionExecuted = null;
     //-
 
-    ExecutorService executor = Executors.newFixedThreadPool(1);
+    ExecutorService executor = Executors.newFixedThreadPool(2);
     ActionExec defaultAction;
     private int responseTimeMillis;
     public boolean isProfiling = true;
@@ -469,19 +469,19 @@ public class CentralisedAgArchAnytimeAsynchronous extends CentralisedAgArch impl
                 }
                 informCycleFinished(isBreakPoint, getCycleNumber());
             } else {
-//                while(!getPerceptions()){
-//                    try {
-//                        Thread.sleep(0,100);
-//                    } catch (InterruptedException e) {
-//                        e.printStackTrace();
-//                    }
-//                }
-//                System.out.println("got percepts once");
-//                getFirstAgArch().incCycleNumber(); // should not increment in case of sync execution
-//                if(isProfiling)
-//                    profilingReasoningCycle();
-//                else
-//                    reasoningCycle();
+                while(!getPerceptions()){
+                    try {
+                        Thread.sleep(0,100);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+                System.out.println("got percepts once");
+                getFirstAgArch().incCycleNumber(); // should not increment in case of sync execution
+                if(isProfiling)
+                    profilingReasoningCycle();
+                else
+                    reasoningCycle();
             }
         }
         logger.fine("I finished!");

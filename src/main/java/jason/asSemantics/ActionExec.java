@@ -3,11 +3,10 @@ package jason.asSemantics;
 import jason.asSyntax.Literal;
 import jason.asSyntax.Pred;
 import jason.asSyntax.Structure;
-
-import java.io.Serializable;
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+
+import java.io.Serializable;
 
 
 public class ActionExec implements Serializable {
@@ -20,6 +19,7 @@ public class ActionExec implements Serializable {
     private Literal   failureReason;
     private String    failureMsg;
     private int       iterCreated;
+    private int       priority = Integer.MAX_VALUE;
 
     public ActionExec(Literal ac, Intention i) {
         action = ac;
@@ -27,11 +27,15 @@ public class ActionExec implements Serializable {
         result = false;
     }
 
-    public ActionExec(Literal ac, Intention i, int ic) {
+    public ActionExec(Literal ac, Intention i, int ic, IntendedMeans im) {
         action = ac;
         intention = i;
         result = false;
         iterCreated = ic;
+        Literal p1 = im.plan.getLabel().getAnnot("priority");
+        if (p1 != null){
+            priority = Integer.parseInt(p1.getTerm(0).toString());
+        }
     }
 
     @Override
@@ -99,20 +103,17 @@ public class ActionExec implements Serializable {
     }
 
     public int compareTo(ActionExec o) {
-        //valor menor significa que vai primeiro => mais relevante
+        //smaller value means it goes first => more relevant
         try {
-            Literal p1 = action.getAnnot("priority");
-            Literal p2 = o.getAction().getAnnot("priority");
+            int p1 = priority;
+            int p2 = o.priority;
 
-            if (p1 == null && p2 != null) {
+            if (p1 == Integer.MAX_VALUE && p2 != Integer.MAX_VALUE) {
                 return 1;
-            }else if(p1 != null && p2 == null) {
+            }else if(p1 != Integer.MAX_VALUE && p2 == Integer.MAX_VALUE) {
                 return -1;
-            }else if(p1 != null && p2 != null) {
-                int comp = p1.toString().compareTo(p2.toString());
-                if(comp != 0) {
-                    return -1*comp;
-                }
+            }else if(p1 != Integer.MAX_VALUE && p2 != Integer.MAX_VALUE) {
+                return p1-p2;
             }
 
             return iterCreated - o.iterCreated;

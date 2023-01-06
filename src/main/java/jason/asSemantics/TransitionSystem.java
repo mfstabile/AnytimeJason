@@ -806,7 +806,7 @@ public class TransitionSystem implements Serializable {
         case action:
             body = (Literal)body.capply(u);
             if (agArch instanceof CentralisedAgArchAnytimeAsynchronous) {
-                ActionExec ae = new ActionExec(body, curInt, iterAct);
+                ActionExec ae = new ActionExec(body, curInt, iterAct, im);
                 C.APQ.add(new DelayedAction(ae, curInt));
                 C.addPendingAction(ae);
 //                System.out.println("adding pa for:" + curInt.getId());

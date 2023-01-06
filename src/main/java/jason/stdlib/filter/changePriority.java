@@ -17,10 +17,10 @@ public class changePriority extends DefaultInternalAction {
     }
 
     @Override public int getMinArgs() {
-        return 3;
+        return 2;
     }
     @Override public int getMaxArgs() {
-        return 3;
+        return 2;
     }
 
     @Override

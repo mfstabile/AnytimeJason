@@ -517,7 +517,7 @@ public class RunCentralisedMAS extends BaseCentralisedMAS implements RunCentrali
                         agArch = new CentralisedAgArchSynchronousScheduled();
                     } else if  (agentConf == RConf.ASYNCH || agentConf == RConf.ASYNCH_SHARED_POOLS) {
                         agArch = new CentralisedAgArchAsynchronous();
-                    } else if  (agentConf == RConf.ANYTIME_ASYNCH) {
+                    } else if  (agentConf == RConf.ANYTIME) {
                         agArch = new CentralisedAgArchAnytimeAsynchronous();
                     } else {
                         agArch = new CentralisedAgArch();
@@ -569,7 +569,7 @@ public class RunCentralisedMAS extends BaseCentralisedMAS implements RunCentrali
         // run the agents
         if (project.getInfrastructure().hasParameter("pool") || project.getInfrastructure().hasParameter("synch_scheduled") || project.getInfrastructure().hasParameter("asynch") || project.getInfrastructure().hasParameter("asynch_shared")) {
             createThreadPool();
-        } else if(project.getInfrastructure().hasParameter("anytime_asynch")){
+        } else if(project.getInfrastructure().hasParameter("anytime")){
             createAnytimeAgsThreads();
         }
         else {
