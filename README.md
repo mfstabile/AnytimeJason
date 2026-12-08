@@ -11,7 +11,7 @@ The model and its evaluation are described in:
 | Path | Contents |
 |---|---|
 | `src/`, `build.gradle`, … | Jason 2.6.2 extended with the Anytime BDI architecture (see [Implementation](#implementation)) |
-| `experiments/` | Agents, configuration, raw data and analysis notebooks of the eight experiments in the thesis (see [`experiments/README.md`](experiments/README.md)) |
+| `thesis-experiments/` | Agents, configuration, raw data and analysis notebooks of the eight experiments in the thesis (see [`thesis-experiments/README.md`](thesis-experiments/README.md)) |
 | `README-jason.adoc` | The original Jason README |
 
 ## Versions

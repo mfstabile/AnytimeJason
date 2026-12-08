@@ -45,6 +45,6 @@ doc/tech/patterns.html
 .ipynb_checkpoints/
 .idea/
 *.iml
-# large experiment data is published as a GitHub Release asset (see experiments/README.md)
-experiments/**/[0-9]*_LTIUSPB/[0-9]*.json
-!experiments/**/*.log
+# large experiment data is published as a GitHub Release asset (see thesis-experiments/README.md)
+thesis-experiments/**/[0-9]*_LTIUSPB/[0-9]*.json
+!thesis-experiments/**/*.log
