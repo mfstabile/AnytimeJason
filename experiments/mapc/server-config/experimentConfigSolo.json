@@ -1,0 +1,28 @@
+{
+  "server" : {
+    "tournamentMode" : "round-robin",
+    "teamsPerMatch" : 1,
+    "launch" : "key",
+    "port" : 12300,
+    "backlog" : 10000,
+    "agentTimeout" : 4000,
+    "resultPath" : "results",
+    "logLevel" : "normal",
+    "logPath" : "logs",
+    "replayPath" : "replays",
+    "maxPacketLength" : 65536,
+    "waitBetweenSimulations" : 5000
+  },
+
+  "manual-mode" : [
+    ["LTIUSPB"]
+  ],
+
+  "match" : [
+    "$(sim/exp1.json)"
+  ],
+
+  "teams" : {
+    "LTIUSPB" : {"prefix" : "agent", "password" : "1"}
+  }
+}

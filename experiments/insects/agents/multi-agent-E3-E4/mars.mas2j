@@ -1,0 +1,15 @@
+// Implementation of the example described in chapter 2
+// of the Jason's manual
+
+MAS mars {
+
+//	infrastructure: Centralised(anytime_asynch,11,0.5,0,0.59999999,0.04)
+	infrastructure: Centralised//(anytime_asynch,11,0.450,0,0.46999999,0.035)
+
+	////E5: (anytime_asynch,3 ou 4 ou 6,0.5,0,0.59999999,0.04)
+    environment: MarsEnv
+	
+	executionControl: jason.control.ExecutionControl
+
+    agents: agent #4;
+}

@@ -1,0 +1,27 @@
+{
+  "scenario": "city2018",
+  "host": "192.168.15.26",
+  "port": 12300,
+  "scheduling": true,
+  "timeout": 40000,
+  "times": true,
+  "notifications": true,
+  "queued": true,
+  "entities": [
+    {"name": "agentLTIUSPB1", "username": "agentLTIUSPB1", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB2", "username": "agentLTIUSPB2", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB3", "username": "agentLTIUSPB3", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB4", "username": "agentLTIUSPB4", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB5", "username": "agentLTIUSPB5", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB6", "username": "agentLTIUSPB6", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB7", "username": "agentLTIUSPB7", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB8", "username": "agentLTIUSPB8", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB9", "username": "agentLTIUSPB9", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB10", "username": "agentLTIUSPB10", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB11", "username": "agentLTIUSPB11", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB12", "username": "agentLTIUSPB12", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB13", "username": "agentLTIUSPB13", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB14", "username": "agentLTIUSPB14", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB15", "username": "agentLTIUSPB15", "password": "1", "print-iilang": false, "print-json": false}
+  ]
+}

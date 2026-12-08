@@ -1,0 +1,15 @@
+{
+  "scenario": "city2018",
+  "host": "localhost",
+  "port": 12300,
+  "scheduling": true,
+  "timeout": 4000,
+  "times": true,
+  "notifications": true,
+  "queued": true,
+  "entities": [
+    {"name": "agentLTIUSPB1", "username": "agentLTIUSPB1", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB2", "username": "agentLTIUSPB2", "password": "1", "print-iilang": false, "print-json": false},
+    {"name": "agentLTIUSPB3", "username": "agentLTIUSPB3", "password": "1", "print-iilang": false, "print-json": false}
+  ]
+}
