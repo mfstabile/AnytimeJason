@@ -47,3 +47,4 @@ doc/tech/patterns.html
 *.iml
 # large experiment data is published as a GitHub Release asset (see experiments/README.md)
 experiments/**/[0-9]*_LTIUSPB/[0-9]*.json
+!experiments/**/*.log
