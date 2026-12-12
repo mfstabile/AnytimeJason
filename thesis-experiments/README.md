@@ -44,14 +44,14 @@ The agents are those of the LTI-USP team in MAPC 2020/21 ("Agents Assemble"), 15
 | E5 | Contest settings: 4 s response time, 1% random action failure | map × architecture | `results/E5-default-response-time` |
 | E6 | Response time reduced to 1 s, 1% random failure | map × architecture | `results/E6-reduced-response-time` |
 | E7 | Response time 1 s, no random failure | map × architecture | `results/E7-reduced-response-time-no-random-failure` |
-| E8 | Single performance profile for all agents vs. one profile per agent (`compilado`), E5 settings | map × profile | `results/E8-performance-profile` |
+| E8 | One independently built profile per agent (Single PP) vs. one shared profile built from all agents’ data (Combined PP, `compilado`); E5 settings | map × profile | `results/E8-performance-profile` |
 
 **Results layout:** for each run of each configuration, the folder holds:
 - `result_<date>.json`: final scores, as written by MASSim;
 - `MASSim-log-<date>.log`: the server log, used to count actions lost by timeout;
 - `<date>-<id>_LTIUSPB/static.json`: the simulation parameters actually used. The per-step replay files of the same folder are in the release asset.
 
-The anytime runs of E8 are the same runs as the anytime runs of E5. In this scenario, the notebooks hold the scores and lost actions as transcribed from these files, not read from them.
+The E8 Single PP condition reuses the E5 Anytime runs; the Combined PP condition uses separate runs. The MAPC notebooks store transcribed scores and lost-action counts rather than loading them from raw files. For E7 Clustered / Anytime, see the [run selection and timeout evidence](mapc/results/E7-reduced-response-time-no-random-failure/experimento%20mapc%201sec/experimento%201%20seg%20clustered/anytime/RUN_SELECTION.md), including the extra run not used in the article table.
 
 **Other folders:**
 - `agents/`: the team's AgentSpeak code, the EIS adapter and the EISMASSim configuration (`conf/`). To run them, add `eismassim-4.3-jar-with-dependencies.jar` from the [MASSim 2020 release](https://github.com/agentcontest/massim_2020) to the classpath.
